@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>weblog</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <nav>
+      <a href="/" class="nav-brand">weblog</a>
+    </nav>
+    <main>
+      <h1>posts</h1>
+      {{if .Posts}}
+      <ul class="post-list">
+        {{range .Posts}}
+        <li class="post-item">
+          <a href="/post/{{.Slug}}">
+            <span class="post-title">{{.Title}}</span>
+            {{if .PublishedAt}}<span class="post-date">{{.PublishedAt.Format "2006-01-02"}}</span>{{end}}
+          </a>
+          {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+        </li>
+        {{end}}
+      </ul>
+      {{else}}
+      <p class="empty">no posts yet.</p>
+      {{end}}
+    </main>
+  </body>
+</html>

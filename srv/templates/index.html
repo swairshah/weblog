@@ -8,10 +8,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/style.css" />
+    <script>
+      (function() {
+        var t = localStorage.getItem('theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      })();
+    </script>
   </head>
   <body>
     <nav>
       <a href="/" class="nav-brand">weblog</a>
+      <div class="nav-links">
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">☀</button>
+      </div>
     </nav>
     <main>
       <h1>posts</h1>
@@ -31,5 +40,6 @@
       <p class="empty">no posts yet.</p>
       {{end}}
     </main>
+    <script src="/static/script.js"></script>
   </body>
 </html>

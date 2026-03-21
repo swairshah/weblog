@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RSA Encryption/Decryption Demo</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; }
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: #FAF9F7;
+      color: #16171a;
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #16171a;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #8b5e3c;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+    }
+
+    .keys-display {
+      background: white;
+      border: 1px solid #eae7e3;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 30px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+    }
+
+    .keys-display h3 {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #427b8a;
+    }
+
+    .key-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .key-item {
+      color: #666;
+    }
+
+    .key-item strong {
+      color: #16171a;
+    }
+
+    .input-section {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .input-section label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: 500;
+      color: #427b8a;
+    }
+
+    .input-section input {
+      border: 1px solid #eae7e3;
+      padding: 8px 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.1rem;
+      border-radius: 4px;
+      width: 250px;
+      text-align: center;
+    }
+
+    .input-section input:focus {
+      outline: none;
+      border-color: #427b8a;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 15px;
+    }
+
+    button {
+      border: 1px solid #427b8a;
+      background: transparent;
+      color: #427b8a;
+      padding: 8px 20px;
+      border-radius: 4px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      background: #427b8a;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    button:disabled:hover {
+      background: transparent;
+      color: #427b8a;
+    }
+
+    .split-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .panel {
+      border-radius: 8px;
+      padding: 25px;
+      min-height: 400px;
+      position: relative;
+    }
+
+    .panel-left {
+      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
+      border: 2px solid #a5d6a7;
+    }
+
+    .panel-right {
+      background: linear-gradient(135deg, #ffebee 0%, #fef5f5 100%);
+      border: 2px solid #ef9a9a;
+    }
+
+    .panel h2 {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .panel-left h2 {
+      color: #2e7d32;
+    }
+
+    .panel-right h2 {
+      color: #c62828;
+    }
+
+    .key-info {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 4px;
+    }
+
+    .computation {
+      margin-top: 20px;
+    }
+
+    .step {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 6px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s ease;
+    }
+
+    .step.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .step-label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 8px;
+    }
+
+    .step-formula {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.95rem;
+      color: #16171a;
+      margin-bottom: 6px;
+    }
+
+    .step-result {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #427b8a;
+    }
+
+    .result-display {
+      margin-top: 25px;
+      padding: 20px;
+      background: rgba(66, 123, 138, 0.1);
+      border-radius: 6px;
+      border: 2px dashed #427b8a;
+    }
+
+    .result-display h3 {
+      font-size: 1rem;
+      margin-bottom: 10px;
+      color: #427b8a;
+    }
+
+    .result-content {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 1.2rem;
+      word-break: break-all;
+      color: #16171a;
+    }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      color: #427b8a;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .arrow.visible {
+      opacity: 0.6;
+    }
+
+    @media (max-width: 768px) {
+      .split-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .char-mapping {
+      display: inline-block;
+      margin: 5px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 4px;
+      border: 1px solid #eae7e3;
+    }
+
+    .char-display {
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: #8b5e3c;
+    }
+
+    .ascii-display {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>RSA Encryption & Decryption</h1>
+    <p class="subtitle">Interactive demonstration of public key cryptography</p>
+
+    <div class="keys-display">
+      <h3>🔑 RSA Key Parameters</h3>
+      <div class="key-row">
+        <div class="key-item">Prime <strong>p</strong> = 61</div>
+        <div class="key-item">Prime <strong>q</strong> = 53</div>
+        <div class="key-item">Modulus <strong>n</strong> = p × q = 3233</div>
+      </div>
+      <div class="key-row">
+        <div class="key-item">Public exponent <strong>e</strong> = 17</div>
+        <div class="key-item">Private exponent <strong>d</strong> = 2753</div>
+      </div>
+    </div>
+
+    <div class="input-section">
+      <label for="message">Enter a short message (max 6 characters):</label>
+      <input type="text" id="message" maxlength="6" placeholder="Hello">
+      <div class="buttons">
+        <button id="encryptBtn">Encrypt →</button>
+        <button id="decryptBtn" disabled>← Decrypt</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="split-panel">
+      <div class="panel panel-left">
+        <h2>👤 Alice (Public Key)</h2>
+        <div class="key-info">Uses public key (e=17, n=3233) to encrypt</div>
+        <div id="encryptionSteps" class="computation"></div>
+      </div>
+
+      <div class="panel panel-right">
+        <h2>👤 Bob (Private Key)</h2>
+        <div class="key-info">Uses private key (d=2753, n=3233) to decrypt</div>
+        <div id="decryptionSteps" class="computation"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // RSA parameters
+    const RSA = {
+      p: 61,
+      q: 53,
+      n: 3233,
+      e: 17,
+      d: 2753
+    };
+
+    let ciphertextArray = [];
+    let originalMessage = '';
+
+    // Modular exponentiation using BigInt
+    function modPow(base, exponent, modulus) {
+      base = BigInt(base);
+      exponent = BigInt(exponent);
+      modulus = BigInt(modulus);
+      
+      if (modulus === 1n) return 0n;
+      
+      let result = 1n;
+      base = base % modulus;
+      
+      while (exponent > 0n) {
+        if (exponent % 2n === 1n) {
+          result = (result * base) % modulus;
+        }
+        exponent = exponent >> 1n;
+        base = (base * base) % modulus;
+      }
+      
+      return result;
+    }
+
+    // Get DOM elements
+    const messageInput = document.getElementById('message');
+    const encryptBtn = document.getElementById('encryptBtn');
+    const decryptBtn = document.getElementById('decryptBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const encryptionSteps = document.getElementById('encryptionSteps');
+    const decryptionSteps = document.getElementById('decryptionSteps');
+
+    // Encrypt button handler
+    encryptBtn.addEventListener('click', async () => {
+      const message = messageInput.value;
+      if (!message) {
+        alert('Please enter a message!');
+        return;
+      }
+
+      originalMessage = message;
+      encryptBtn.disabled = true;
+      messageInput.disabled = true;
+      encryptionSteps.innerHTML = '';
+      ciphertextArray = [];
+
+      // Show character to ASCII conversion
+      let asciiHtml = '<div class="step"><div class="step-label">Character to ASCII conversion:</div>';
+      for (let char of message) {
+        const ascii = char.charCodeAt(0);
+        asciiHtml += `<div class="char-mapping"><div class="char-display">'${char}'</div><div class="ascii-display">ASCII: ${ascii}</div></div>`;
+      }
+      asciiHtml += '</div>';
+      encryptionSteps.innerHTML = asciiHtml;
+      
+      await sleep(300);
+      encryptionSteps.querySelector('.step').classList.add('visible');
+      await sleep(800);
+
+      // Encrypt each character
+      for (let i = 0; i < message.length; i++) {
+        const char = message[i];
+        const m = char.charCodeAt(0);
+        const c = Number(modPow(m, RSA.e, RSA.n));
+        ciphertextArray.push(c);
+
+        const stepDiv = document.createElement('div');
+        stepDiv.className = 'step';
+        stepDiv.innerHTML = `
+          <div class="step-label">Encrypting '${char}' (m = ${m}):</div>
+          <div class="step-formula">c = m<sup>e</sup> mod n = ${m}<sup>${RSA.e}</sup> mod ${RSA.n}</div>
+          <div class="step-result">c = ${c}</div>
+        `;
+        encryptionSteps.appendChild(stepDiv);
+        
+        await sleep(200);
+        stepDiv.classList.add('visible');
+        await sleep(600);
+      }
+
+      // Show final ciphertext
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'result-display';
+      resultDiv.innerHTML = `
+        <h3>📨 Encrypted Message (Ciphertext):</h3>
+        <div class="result-content">[${ciphertextArray.join(', ')}]</div>
+      `;
+      encryptionSteps.appendChild(resultDiv);
+
+      decryptBtn.disabled = false;
+    });
+
+    // Decrypt button handler
+    decryptBtn.addEventListener('click', async () => {
+      decryptBtn.disabled = true;
+      decryptionSteps.innerHTML = '';
+
+      // Show ciphertext being received
+      const receivedDiv = document.createElement('div');
+      receivedDiv.className = 'step';
+      receivedDiv.innerHTML = `
+        <div class="step-label">📨 Received encrypted message:</div>
+        <div class="step-formula">[${ciphertextArray.join(', ')}]</div>
+      `;
+      decryptionSteps.appendChild(receivedDiv);
+      await sleep(200);
+      receivedDiv.classList.add('visible');
+      await sleep(800);
+
+      // Decrypt each ciphertext number
+      let decryptedMessage = '';
+      for (let i = 0; i < ciphertextArray.length; i++) {
+        const c = ciphertextArray[i];
+        const m = Number(modPow(c, RSA.d, RSA.n));
+        const char = String.fromCharCode(m);
+        decryptedMessage += char;
+
+        const stepDiv = document.createElement('div');
+        stepDiv.className = 'step';
+        stepDiv.innerHTML = `
+          <div class="step-label">Decrypting c = ${c}:</div>
+          <div class="step-formula">m = c<sup>d</sup> mod n = ${c}<sup>${RSA.d}</sup> mod ${RSA.n}</div>
+          <div class="step-result">m = ${m} → '${char}'</div>
+        `;
+        decryptionSteps.appendChild(stepDiv);
+        
+        await sleep(200);
+        stepDiv.classList.add('visible');
+        await sleep(600);
+      }
+
+      // Show final decrypted message
+      const resultDiv = document.createElement('div');
+      resultDiv.className = 'result-display';
+      resultDiv.innerHTML = `
+        <h3>✅ Decrypted Message:</h3>
+        <div class="result-content" style="font-size: 1.5rem; font-weight: 500; color: #2e7d32;">${decryptedMessage}</div>
+      `;
+      decryptionSteps.appendChild(resultDiv);
+    });
+
+    // Reset button handler
+    resetBtn.addEventListener('click', () => {
+      messageInput.value = '';
+      messageInput.disabled = false;
+      encryptBtn.disabled = false;
+      decryptBtn.disabled = true;
+      encryptionSteps.innerHTML = '';
+      decryptionSteps.innerHTML = '';
+      ciphertextArray = [];
+      originalMessage = '';
+    });
+
+    // Helper function for delays
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+  </script>
+</body>
+</html>

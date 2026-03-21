@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Size Security Visualization</title>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; }
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #FAF9F7;
+            color: #16171a;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #16171a;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+        
+        .control-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .slider-container {
+            margin-bottom: 30px;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .slider-label h2 {
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+        
+        .key-size-display {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.5em;
+            font-weight: 500;
+            color: #427b8a;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #427b8a;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #427b8a;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+        
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: linear-gradient(to right, #427b8a 0%, #427b8a var(--value), #e0e0e0 var(--value), #e0e0e0 100%);
+            height: 6px;
+            border-radius: 3px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-box {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 6px;
+            border-left: 4px solid #427b8a;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.2em;
+            color: #16171a;
+            word-break: break-all;
+            line-height: 1.4;
+        }
+        
+        .stat-value.impossible {
+            color: #8b5e3c;
+            font-weight: 500;
+        }
+        
+        .brute-force-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .brute-force-section h3 {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        
+        .current-try {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #427b8a;
+            min-height: 30px;
+        }
+        
+        .progress-container {
+            background: #e0e0e0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #427b8a 0%, #5a9aaa 100%);
+            width: 0%;
+            transition: width 0.1s linear;
+            border-radius: 15px;
+        }
+        
+        .progress-text {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9em;
+            color: #666;
+            text-align: center;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        button {
+            border: 1px solid #427b8a;
+            background: transparent;
+            color: #427b8a;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #427b8a;
+            color: white;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .timeline-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .timeline-section h3 {
+            font-size: 1.2em;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        
+        .timeline-note {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+        }
+        
+        .chart-bar {
+            margin-bottom: 15px;
+        }
+        
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .chart-label-name {
+            font-weight: 500;
+        }
+        
+        .chart-label-value {
+            font-family: 'IBM Plex Mono', monospace;
+            color: #666;
+        }
+        
+        .chart-bar-bg {
+            background: #e0e0e0;
+            height: 25px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .chart-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease-out;
+        }
+        
+        .bar-easy {
+            background: linear-gradient(90deg, #4ade80 0%, #22c55e 100%);
+        }
+        
+        .bar-medium {
+            background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+        }
+        
+        .bar-hard {
+            background: linear-gradient(90deg, #fb923c 0%, #f97316 100%);
+        }
+        
+        .bar-impossible {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+        }
+        
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Key Size Security</h1>
+        <p class="subtitle">Visualizing the exponential security of cryptographic key sizes</p>
+        
+        <div class="control-panel">
+            <div class="slider-container">
+                <div class="slider-label">
+                    <h2>Key Size</h2>
+                    <span class="key-size-display"><span id="keyBitsDisplay">128</span> bits</span>
+                </div>
+                <input type="range" id="keySizeSlider" min="8" max="2048" value="128" step="1">
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Possible Keys</div>
+                    <div class="stat-value" id="possibleKeys">-</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Time to Crack</div>
+                    <div class="stat-value" id="crackTime">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="brute-force-section">
+            <h3>Brute Force Simulation (1 billion guesses/second)</h3>
+            <div class="current-try" id="currentTry">Ready to simulate...</div>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            <div class="progress-text" id="progressText">0%</div>
+            <div class="controls">
+                <button id="startBtn" onclick="startBruteForce()">Start Simulation</button>
+                <button id="stopBtn" onclick="stopBruteForce()" disabled>Stop</button>
+                <button id="resetBtn" onclick="resetBruteForce()">Reset</button>
+            </div>
+        </div>
+        
+        <div class="timeline-section">
+            <h3>Time Comparison (Logarithmic Scale)</h3>
+            <p class="timeline-note">At 1 billion guesses per second. Each bar represents time on a logarithmic scale.</p>
+            <div class="chart-container" id="chartContainer">
+                <!-- Dynamically generated -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const GUESSES_PER_SECOND = 1e9; // 1 billion
+        const SECONDS_PER_YEAR = 365.25 * 24 * 60 * 60;
+        const AGE_OF_UNIVERSE_YEARS = 13.8e9;
+        
+        let animationFrame = null;
+        let isRunning = false;
+        let currentGuess = 0;
+        let totalKeys = 0;
+        let startTime = 0;
+        
+        const slider = document.getElementById('keySizeSlider');
+        const keyBitsDisplay = document.getElementById('keyBitsDisplay');
+        const possibleKeysEl = document.getElementById('possibleKeys');
+        const crackTimeEl = document.getElementById('crackTime');
+        const currentTryEl = document.getElementById('currentTry');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        
+        // Format large numbers
+        function formatNumber(num) {
+            if (num < 1000) {
+                return num.toString();
+            }
+            if (num < 1e6) {
+                return num.toLocaleString('en-US');
+            }
+            if (num < 1e15) {
+                return num.toExponential(2);
+            }
+            // For very large numbers, show 2^n notation
+            const bits = Math.log2(num);
+            return `2^${Math.floor(bits)} ≈ ${num.toExponential(2)}`;
+        }
+        
+        // Format time duration
+        function formatTime(seconds) {
+            if (seconds < 1e-6) {
+                return `${(seconds * 1e9).toFixed(3)} nanoseconds`;
+            }
+            if (seconds < 1e-3) {
+                return `${(seconds * 1e6).toFixed(3)} microseconds`;
+            }
+            if (seconds < 1) {
+                return `${(seconds * 1000).toFixed(3)} milliseconds`;
+            }
+            if (seconds < 60) {
+                return `${seconds.toFixed(3)} seconds`;
+            }
+            if (seconds < 3600) {
+                return `${(seconds / 60).toFixed(2)} minutes`;
+            }
+            if (seconds < 86400) {
+                return `${(seconds / 3600).toFixed(2)} hours`;
+            }
+            if (seconds < SECONDS_PER_YEAR) {
+                return `${(seconds / 86400).toFixed(2)} days`;
+            }
+            
+            const years = seconds / SECONDS_PER_YEAR;
+            if (years < 1e6) {
+                return `${years.toLocaleString('en-US', {maximumFractionDigits: 0})} years`;
+            }
+            if (years < 1e9) {
+                return `${(years / 1e6).toFixed(2)} million years`;
+            }
+            if (years < 1e12) {
+                return `${(years / 1e9).toFixed(2)} billion years`;
+            }
+            if (years < 1e15) {
+                return `${(years / 1e12).toFixed(2)} trillion years`;
+            }
+            
+            // Compare to age of universe
+            const universeMultiple = years / AGE_OF_UNIVERSE_YEARS;
+            if (universeMultiple < 1e6) {
+                return `${universeMultiple.toExponential(2)}× age of universe`;
+            }
+            return `${universeMultiple.toExponential(2)}× age of universe`;
+        }
+        
+        // Calculate keys and time for a given bit size
+        function calculateStats(bits) {
+            // For large numbers, we can't use Math.pow(2, bits) directly
+            let keys;
+            if (bits <= 53) {
+                keys = Math.pow(2, bits);
+            } else {
+                // For display purposes, we'll use BigInt for the calculation
+                keys = Math.pow(2, bits); // This will be approximate for display
+            }
+            
+            const avgGuesses = keys / 2; // Average case: find key halfway through
+            const timeSeconds = avgGuesses / GUESSES_PER_SECOND;
+            
+            return { keys, timeSeconds };
+        }
+        
+        // Update display
+        function updateDisplay() {
+            const bits = parseInt(slider.value);
+            keyBitsDisplay.textContent = bits;
+            
+            const stats = calculateStats(bits);
+            
+            // Update slider track color
+            const percentage = ((bits - 8) / (2048 - 8)) * 100;
+            slider.style.setProperty('--value', `${percentage}%`);
+            
+            // Display possible keys
+            if (bits <= 53) {
+                possibleKeysEl.textContent = formatNumber(stats.keys);
+            } else {
+                possibleKeysEl.textContent = `2^${bits} keys`;
+            }
+            
+            // Display crack time
+            crackTimeEl.textContent = formatTime(stats.timeSeconds);
+            
+            // Color code based on security level
+            if (stats.timeSeconds < 1) {
+                crackTimeEl.className = 'stat-value';
+            } else if (stats.timeSeconds > SECONDS_PER_YEAR * 1e6) {
+                crackTimeEl.className = 'stat-value impossible';
+            } else {
+                crackTimeEl.className = 'stat-value';
+            }
+            
+            // Update timeline chart
+            updateChart(bits);
+            
+            // Reset simulation when slider changes
+            if (isRunning) {
+                stopBruteForce();
+            }
+            resetBruteForce();
+        }
+        
+        // Update timeline chart
+        function updateChart(currentBits) {
+            const chartContainer = document.getElementById('chartContainer');
+            
+            const keySizes = [
+                { bits: 8, label: '8-bit key' },
+                { bits: 16, label: '16-bit key' },
+                { bits: 56, label: '56-bit (DES)' },
+                { bits: 128, label: '128-bit (AES-128)' },
+                { bits: 256, label: '256-bit (AES-256)' },
+                { bits: 2048, label: '2048-bit (RSA)' },
+                { bits: null, label: 'Age of Universe', time: AGE_OF_UNIVERSE_YEARS * SECONDS_PER_YEAR }
+            ];
+            
+            // Calculate max time for scaling (logarithmic)
+            let maxLogTime = Math.log10(AGE_OF_UNIVERSE_YEARS * SECONDS_PER_YEAR);
+            keySizes.forEach(item => {
+                if (item.bits !== null) {
+                    const stats = calculateStats(item.bits);
+                    const logTime = Math.log10(stats.timeSeconds + 1);
+                    if (logTime > maxLogTime) maxLogTime = logTime;
+                }
+            });
+            
+            let html = '';
+            keySizes.forEach(item => {
+                let timeSeconds, logTime, percentage, barClass, timeStr;
+                
+                if (item.bits !== null) {
+                    const stats = calculateStats(item.bits);
+                    timeSeconds = stats.timeSeconds;
+                    logTime = Math.log10(timeSeconds + 1);
+                    percentage = (logTime / maxLogTime) * 100;
+                    timeStr = formatTime(timeSeconds);
+                    
+                    // Determine bar color
+                    if (timeSeconds < 1) {
+                        barClass = 'bar-easy';
+                    } else if (timeSeconds < SECONDS_PER_YEAR) {
+                        barClass = 'bar-medium';
+                    } else if (timeSeconds < SECONDS_PER_YEAR * 1e9) {
+                        barClass = 'bar-hard';
+                    } else {
+                        barClass = 'bar-impossible';
+                    }
+                } else {
+                    timeSeconds = item.time;
+                    logTime = Math.log10(timeSeconds);
+                    percentage = (logTime / maxLogTime) * 100;
+                    timeStr = `${AGE_OF_UNIVERSE_YEARS.toFixed(1)} billion years`;
+                    barClass = 'bar-medium';
+                }
+                
+                // Highlight current key size
+                const isHighlighted = item.bits === currentBits ? ' style="font-weight: 600; color: #427b8a;"' : '';
+                
+                html += `
+                    <div class="chart-bar">
+                        <div class="chart-label">
+                            <span class="chart-label-name"${isHighlighted}>${item.label}</span>
+                            <span class="chart-label-value">${timeStr}</span>
+                        </div>
+                        <div class="chart-bar-bg">
+                            <div class="chart-bar-fill ${barClass}" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            chartContainer.innerHTML = html;
+        }
+        
+        // Brute force animation
+        function startBruteForce() {
+            const bits = parseInt(slider.value);
+            const stats = calculateStats(bits);
+            totalKeys = stats.keys;
+            
+            if (bits <= 53) {
+                totalKeys = Math.floor(totalKeys);
+            } else {
+                // For large keys, we can't actually iterate
+                totalKeys = Infinity;
+            }
+            
+            currentGuess = 0;
+            startTime = performance.now();
+            isRunning = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            
+            if (bits <= 16) {
+                // For small keys, actually animate the attempts
+                animateSmallKey();
+            } else {
+                // For larger keys, show slow progress
+                animateLargeKey();
+            }
+        }
+        
+        function animateSmallKey() {
+            const bits = parseInt(slider.value);
+            const maxKeys = Math.pow(2, bits);
+            
+            function step() {
+                if (!isRunning) return;
+                
+                const elapsed = performance.now() - startTime;
+                const guessesPerFrame = Math.ceil(GUESSES_PER_SECOND / 60); // 60 FPS
+                
+                currentGuess = Math.min(currentGuess + guessesPerFrame, maxKeys);
+                
+                currentTryEl.textContent = `Trying key: ${currentGuess.toLocaleString()} / ${maxKeys.toLocaleString()}`;
+                
+                const progress = (currentGuess / maxKeys) * 100;
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${progress.toFixed(2)}%`;
+                
+                if (currentGuess >= maxKeys) {
+                    currentTryEl.textContent = `✓ Key found after ${currentGuess.toLocaleString()} attempts!`;
+                    stopBruteForce();
+                    return;
+                }
+                
+                animationFrame = requestAnimationFrame(step);
+            }
+            
+            step();
+        }
+        
+        function animateLargeKey() {
+            const bits = parseInt(slider.value);
+            
+            function step() {
+                if (!isRunning) return;
+                
+                const elapsed = (performance.now() - startTime) / 1000; // seconds
+                const guessesAttempted = elapsed * GUESSES_PER_SECOND;
+                
+                currentGuess = guessesAttempted;
+                
+                const stats = calculateStats(bits);
+                const progress = (currentGuess / stats.keys) * 100;
+                
+                currentTryEl.textContent = `Attempted: ${formatNumber(currentGuess)} guesses (${elapsed.toFixed(1)}s elapsed)`;
+                
+                // For very large keys, progress is essentially 0
+                progressBar.style.width = `${Math.min(progress, 100)}%`;
+                
+                if (progress < 0.001) {
+                    progressText.textContent = `${progress.toExponential(2)}%`;
+                } else if (progress < 1) {
+                    progressText.textContent = `${progress.toFixed(6)}%`;
+                } else {
+                    progressText.textContent = `${progress.toFixed(2)}%`;
+                }
+                
+                if (progress >= 100) {
+                    currentTryEl.textContent = `✓ Key found!`;
+                    stopBruteForce();
+                    return;
+                }
+                
+                animationFrame = requestAnimationFrame(step);
+            }
+            
+            step();
+        }
+        
+        function stopBruteForce() {
+            isRunning = false;
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+                animationFrame = null;
+            }
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+        }
+        
+        function resetBruteForce() {
+            stopBruteForce();
+            currentGuess = 0;
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+            currentTryEl.textContent = 'Ready to simulate...';
+        }
+        
+        // Event listeners
+        slider.addEventListener('input', updateDisplay);
+        
+        // Initialize
+        updateDisplay();
+    </script>
+</body>
+</html>

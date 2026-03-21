@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSA Key Generation Demo</title>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; }
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #FAF9F7;
+            color: #16171a;
+            font-family: 'IBM Plex Sans', sans-serif;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #16171a;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 2rem;
+            font-weight: 300;
+        }
+        
+        .button {
+            border: 1px solid #427b8a;
+            background: transparent;
+            color: #427b8a;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .button:hover {
+            background: #427b8a;
+            color: #FAF9F7;
+        }
+        
+        .button:active {
+            transform: scale(0.98);
+        }
+        
+        .step {
+            background: white;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #427b8a;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+        }
+        
+        .step.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .step-label {
+            font-weight: 500;
+            color: #8b5e3c;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .step-content {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1rem;
+            color: #16171a;
+            line-height: 1.8;
+        }
+        
+        .key-box {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: 6px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+            border: 2px solid;
+        }
+        
+        .key-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .public-key {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+        
+        .private-key {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+        
+        .key-label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .public-key .key-label {
+            color: #2e7d32;
+        }
+        
+        .private-key .key-label {
+            color: #c62828;
+        }
+        
+        .key-content {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+        
+        .number {
+            font-weight: 500;
+            color: #427b8a;
+        }
+        
+        #steps-container {
+            margin-bottom: 2rem;
+        }
+        
+        .explanation {
+            background: #f0f0f0;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>RSA Key Generation</h1>
+        <p class="subtitle">Watch the mathematical magic unfold</p>
+        
+        <button class="button" id="generateBtn">Generate Keys</button>
+        
+        <div id="steps-container"></div>
+        
+        <div id="keys-container"></div>
+    </div>
+    
+    <script>
+        // Prime number utilities
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i <= Math.sqrt(n); i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+        
+        function getRandomPrime(min, max) {
+            while (true) {
+                const num = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (isPrime(num)) return num;
+            }
+        }
+        
+        // GCD function
+        function gcd(a, b) {
+            while (b !== 0) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+        
+        // Extended Euclidean Algorithm for modular inverse
+        function modInverse(e, phi) {
+            let [old_r, r] = [e, phi];
+            let [old_s, s] = [1, 0];
+            
+            while (r !== 0) {
+                const quotient = Math.floor(old_r / r);
+                [old_r, r] = [r, old_r - quotient * r];
+                [old_s, s] = [s, old_s - quotient * s];
+            }
+            
+            // Make sure the result is positive
+            return old_s < 0 ? old_s + phi : old_s;
+        }
+        
+        // Find a suitable e value
+        function findE(phi) {
+            // Common e values in order of preference
+            const commonE = [65537, 257, 17, 5, 3];
+            
+            for (const e of commonE) {
+                if (e < phi && gcd(e, phi) === 1) {
+                    return e;
+                }
+            }
+            
+            // If none of the common values work, find one
+            for (let e = 3; e < phi; e += 2) {
+                if (gcd(e, phi) === 1) {
+                    return e;
+                }
+            }
+            return 3;
+        }
+        
+        // Animation helpers
+        function clearContainers() {
+            document.getElementById('steps-container').innerHTML = '';
+            document.getElementById('keys-container').innerHTML = '';
+        }
+        
+        function addStep(label, content, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const container = document.getElementById('steps-container');
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'step';
+                    stepDiv.innerHTML = `
+                        <div class="step-label">${label}</div>
+                        <div class="step-content">${content}</div>
+                    `;
+                    container.appendChild(stepDiv);
+                    
+                    // Trigger animation
+                    setTimeout(() => {
+                        stepDiv.classList.add('visible');
+                        setTimeout(resolve, 500);
+                    }, 50);
+                }, delay);
+            });
+        }
+        
+        function addKeyBox(type, label, content, delay = 0) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const container = document.getElementById('keys-container');
+                    const keyDiv = document.createElement('div');
+                    keyDiv.className = `key-box ${type}`;
+                    keyDiv.innerHTML = `
+                        <div class="key-label">${label}</div>
+                        <div class="key-content">${content}</div>
+                    `;
+                    container.appendChild(keyDiv);
+                    
+                    // Trigger animation
+                    setTimeout(() => {
+                        keyDiv.classList.add('visible');
+                        setTimeout(resolve, 500);
+                    }, 50);
+                }, delay);
+            });
+        }
+        
+        // Main RSA key generation
+        async function generateRSA() {
+            clearContainers();
+            
+            // Step 1: Generate two random primes
+            const p = getRandomPrime(50, 200);
+            await addStep('Step 1: Pick random prime p', `p = <span class="number">${p}</span>`);
+            
+            const q = getRandomPrime(50, 200);
+            await addStep('Step 2: Pick random prime q', `q = <span class="number">${q}</span>`);
+            
+            // Step 3: Compute n
+            const n = p * q;
+            await addStep('Step 3: Compute modulus n', `n = p × q = ${p} × ${q} = <span class="number">${n}</span>`);
+            
+            // Step 4: Compute φ(n)
+            const phi = (p - 1) * (q - 1);
+            await addStep('Step 4: Compute Euler\'s totient φ(n)', `φ(n) = (p-1)(q-1) = ${p-1} × ${q-1} = <span class="number">${phi}</span>`);
+            
+            // Step 5: Choose e
+            const e = findE(phi);
+            await addStep('Step 5: Choose public exponent e', `e = <span class="number">${e}</span><br><small style="color: #666;">where gcd(e, φ(n)) = 1</small>`);
+            
+            // Step 6: Compute d
+            const d = modInverse(e, phi);
+            await addStep('Step 6: Compute private exponent d', `d = e<sup>-1</sup> mod φ(n) = <span class="number">${d}</span><br><small style="color: #666;">where (e × d) mod φ(n) = 1</small>`);
+            
+            // Show the keys
+            await addKeyBox('public-key', '🔓 Public Key', `e = <span class="number">${e}</span><br>n = <span class="number">${n}</span>`);
+            await addKeyBox('private-key', '🔒 Private Key', `d = <span class="number">${d}</span><br>n = <span class="number">${n}</span>`);
+            
+            // Change button text
+            document.getElementById('generateBtn').textContent = 'Regenerate Keys';
+        }
+        
+        // Event listener
+        document.getElementById('generateBtn').addEventListener('click', generateRSA);
+    </script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trapdoor Function Demo - Multiplication vs Factoring</title>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; }
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #FAF9F7;
+            color: #16171a;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2.2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #16171a;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+        
+        .demo-section {
+            border: 2px solid #427b8a;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .easy-section {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f2 100%);
+        }
+        
+        .hard-section {
+            background: linear-gradient(135deg, #fff3e0 0%, #fef5ed 100%);
+        }
+        
+        .section-header {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .easy-section .section-header {
+            color: #2e7d32;
+        }
+        
+        .hard-section .section-header {
+            color: #d84315;
+        }
+        
+        .arrow {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        input[type="number"] {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1em;
+            padding: 10px 15px;
+            border: 1px solid #427b8a;
+            border-radius: 4px;
+            background: white;
+            width: 120px;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 2px rgba(66, 123, 138, 0.1);
+        }
+        
+        .operator {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.3em;
+            font-weight: 500;
+            color: #427b8a;
+        }
+        
+        button {
+            font-family: 'IBM Plex Mono', monospace;
+            border: 1px solid #427b8a;
+            background: transparent;
+            color: #427b8a;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #427b8a;
+            color: white;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .result-area {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 6px;
+            min-height: 100px;
+        }
+        
+        .result-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 500;
+            color: #16171a;
+            margin: 10px 0;
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(66, 123, 138, 0.2);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #427b8a;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        .trial-counter {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.2em;
+            color: #8b5e3c;
+            margin: 10px 0;
+        }
+        
+        .testing-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.5em;
+            color: #d84315;
+            font-weight: 500;
+            margin: 10px 0;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding: 25px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #427b8a;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 2em;
+            font-weight: 500;
+            color: #427b8a;
+        }
+        
+        .comparison {
+            margin-top: 10px;
+            padding: 15px;
+            background: #fff3e0;
+            border-left: 4px solid #d84315;
+            border-radius: 4px;
+        }
+        
+        .comparison-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #d84315;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .controls button {
+            font-size: 1.1em;
+            padding: 12px 30px;
+            margin: 0 10px;
+        }
+        
+        .success {
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        
+        .label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .animating {
+            animation: pulse 0.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>The Trapdoor Function</h1>
+        <p class="subtitle">A mathematical operation that's easy in one direction, but nearly impossible in reverse</p>
+        
+        <!-- EASY DIRECTION: MULTIPLICATION -->
+        <div class="demo-section easy-section">
+            <div class="section-header">
+                Easy Direction <span class="arrow">→</span>
+            </div>
+            <div class="label">Choose two prime numbers</div>
+            <div class="input-group">
+                <input type="number" id="prime1" value="127">
+                <span class="operator">×</span>
+                <input type="number" id="prime2" value="311">
+                <button id="multiplyBtn">Multiply</button>
+            </div>
+            
+            <div class="result-area" id="multiplyResult" style="display: none;">
+                <div class="label">Computing...</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="multiplyProgress"></div>
+                </div>
+                <div class="result-value" id="multiplyValue"></div>
+                <div class="trial-counter" id="multiplyOps"></div>
+            </div>
+        </div>
+        
+        <!-- HARD DIRECTION: FACTORING -->
+        <div class="demo-section hard-section">
+            <div class="section-header">
+                Hard Direction <span class="arrow">←</span>
+            </div>
+            <div class="label">Find the factors of this product</div>
+            <div class="input-group">
+                <input type="number" id="productInput" value="39497" readonly>
+                <button id="factorBtn">Factor</button>
+            </div>
+            
+            <div class="result-area" id="factorResult" style="display: none;">
+                <div class="label">Trial Division in Progress...</div>
+                <div class="testing-number" id="testingNumber"></div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="factorProgress"></div>
+                </div>
+                <div class="trial-counter" id="trialCounter"></div>
+                <div class="result-value" id="factorValue"></div>
+            </div>
+        </div>
+        
+        <!-- STATISTICS -->
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-label">Multiplication</div>
+                <div class="stat-value" id="multOpsDisplay">1</div>
+                <div class="stat-label">operation</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Factoring</div>
+                <div class="stat-value" id="factorOpsDisplay">0</div>
+                <div class="stat-label">operations</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Difference</div>
+                <div class="stat-value comparison-value" id="ratioDisplay">-</div>
+                <div class="stat-label">times harder</div>
+            </div>
+        </div>
+        
+        <div class="comparison" id="comparison" style="display: none;">
+            <div>💡 <strong>The Trapdoor:</strong> <span id="comparisonText"></span></div>
+        </div>
+        
+        <!-- CONTROLS -->
+        <div class="controls">
+            <button id="tryLargerBtn">Try Larger Numbers</button>
+            <button id="resetBtn">Reset</button>
+        </div>
+    </div>
+    
+    <script>
+        let multiplicationOps = 0;
+        let factorOps = 0;
+        let currentProduct = 0;
+        let currentP = 0;
+        let currentQ = 0;
+        
+        const multiplyBtn = document.getElementById('multiplyBtn');
+        const factorBtn = document.getElementById('factorBtn');
+        const tryLargerBtn = document.getElementById('tryLargerBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        // Generate a random prime in a range (simplified - using probable primes)
+        function isPrime(num) {
+            if (num < 2) return false;
+            if (num === 2) return true;
+            if (num % 2 === 0) return false;
+            for (let i = 3; i <= Math.sqrt(num); i += 2) {
+                if (num % i === 0) return false;
+            }
+            return true;
+        }
+        
+        function findNextPrime(start) {
+            let num = start;
+            while (!isPrime(num)) {
+                num++;
+            }
+            return num;
+        }
+        
+        function getRandomPrime(min, max) {
+            const start = Math.floor(Math.random() * (max - min)) + min;
+            return findNextPrime(start);
+        }
+        
+        // Multiply with animation
+        async function multiply() {
+            const p = parseInt(document.getElementById('prime1').value);
+            const q = parseInt(document.getElementById('prime2').value);
+            
+            currentP = p;
+            currentQ = q;
+            currentProduct = p * q;
+            
+            multiplicationOps = 1;
+            
+            const resultArea = document.getElementById('multiplyResult');
+            const progressBar = document.getElementById('multiplyProgress');
+            const valueDisplay = document.getElementById('multiplyValue');
+            const opsDisplay = document.getElementById('multiplyOps');
+            
+            resultArea.style.display = 'block';
+            valueDisplay.textContent = '';
+            opsDisplay.textContent = '';
+            progressBar.style.width = '0%';
+            
+            multiplyBtn.disabled = true;
+            factorBtn.disabled = true;
+            
+            // Fast animation
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    valueDisplay.textContent = `${p} × ${q} = ${currentProduct}`;
+                    valueDisplay.classList.add('success');
+                    opsDisplay.textContent = `Operations: 1 (instant!)`;
+                    
+                    // Enable factoring
+                    document.getElementById('productInput').value = currentProduct;
+                    factorBtn.disabled = false;
+                    multiplyBtn.disabled = false;
+                }
+            }, 10);
+        }
+        
+        // Factor with animated trial division
+        async function factor() {
+            const n = parseInt(document.getElementById('productInput').value);
+            
+            const resultArea = document.getElementById('factorResult');
+            const progressBar = document.getElementById('factorProgress');
+            const testingDisplay = document.getElementById('testingNumber');
+            const counterDisplay = document.getElementById('trialCounter');
+            const valueDisplay = document.getElementById('factorValue');
+            
+            resultArea.style.display = 'block';
+            valueDisplay.textContent = '';
+            testingDisplay.textContent = '';
+            counterDisplay.textContent = '';
+            progressBar.style.width = '0%';
+            
+            factorBtn.disabled = true;
+            multiplyBtn.disabled = true;
+            
+            factorOps = 0;
+            let divisor = 2;
+            const maxCheck = Math.sqrt(n);
+            
+            function testDivisor() {
+                return new Promise(resolve => {
+                    // Delay for visualization (shorter for small numbers, longer for visibility)
+                    const delay = n < 100000 ? 20 : 5;
+                    
+                    setTimeout(() => {
+                        factorOps++;
+                        testingDisplay.textContent = `Testing: ${divisor}?`;
+                        testingDisplay.classList.add('animating');
+                        counterDisplay.textContent = `Divisions attempted: ${factorOps}`;
+                        
+                        const progress = Math.min((divisor / maxCheck) * 100, 100);
+                        progressBar.style.width = progress + '%';
+                        
+                        if (n % divisor === 0) {
+                            // Found a factor!
+                            const factor1 = divisor;
+                            const factor2 = n / divisor;
+                            
+                            setTimeout(() => {
+                                testingDisplay.classList.remove('animating');
+                                testingDisplay.textContent = `✓ Found it!`;
+                                testingDisplay.style.color = '#2e7d32';
+                                valueDisplay.textContent = `${n} = ${factor1} × ${factor2}`;
+                                valueDisplay.classList.add('success');
+                                counterDisplay.textContent = `Total divisions: ${factorOps}`;
+                                progressBar.style.width = '100%';
+                                
+                                showStats();
+                                factorBtn.disabled = false;
+                                multiplyBtn.disabled = false;
+                            }, 500);
+                            resolve(true);
+                        } else {
+                            divisor++;
+                            resolve(false);
+                        }
+                    }, delay);
+                });
+            }
+            
+            async function runTrialDivision() {
+                while (divisor <= maxCheck) {
+                    const found = await testDivisor();
+                    if (found) break;
+                }
+            }
+            
+            runTrialDivision();
+        }
+        
+        function showStats() {
+            const stats = document.getElementById('stats');
+            const comparison = document.getElementById('comparison');
+            
+            document.getElementById('multOpsDisplay').textContent = multiplicationOps;
+            document.getElementById('factorOpsDisplay').textContent = factorOps;
+            
+            const ratio = Math.round(factorOps / multiplicationOps);
+            document.getElementById('ratioDisplay').textContent = ratio.toLocaleString() + 'x';
+            
+            document.getElementById('comparisonText').textContent = 
+                `Multiplying ${currentP} × ${currentQ} took ${multiplicationOps} operation. ` +
+                `Finding those factors required ${factorOps.toLocaleString()} trial divisions—` +
+                `that's ${ratio.toLocaleString()}× more work!`;
+            
+            stats.style.display = 'flex';
+            comparison.style.display = 'block';
+        }
+        
+        function tryLarger() {
+            // Use larger primes for more dramatic effect
+            const p = getRandomPrime(1000, 5000);
+            const q = getRandomPrime(1000, 5000);
+            
+            document.getElementById('prime1').value = p;
+            document.getElementById('prime2').value = q;
+            
+            reset();
+            
+            alert(`Trying larger primes: ${p} and ${q}\n\nMultiplication will still be instant, but factoring will take much longer!`);
+        }
+        
+        function reset() {
+            document.getElementById('multiplyResult').style.display = 'none';
+            document.getElementById('factorResult').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('comparison').style.display = 'none';
+            
+            document.getElementById('multiplyProgress').style.width = '0%';
+            document.getElementById('factorProgress').style.width = '0%';
+            
+            document.getElementById('multiplyValue').textContent = '';
+            document.getElementById('multiplyValue').classList.remove('success');
+            document.getElementById('factorValue').textContent = '';
+            document.getElementById('factorValue').classList.remove('success');
+            document.getElementById('testingNumber').textContent = '';
+            document.getElementById('testingNumber').style.color = '#d84315';
+            document.getElementById('testingNumber').classList.remove('animating');
+            
+            multiplicationOps = 0;
+            factorOps = 0;
+            
+            factorBtn.disabled = true;
+            multiplyBtn.disabled = false;
+        }
+        
+        // Event listeners
+        multiplyBtn.addEventListener('click', multiply);
+        factorBtn.addEventListener('click', factor);
+        tryLargerBtn.addEventListener('click', tryLarger);
+        resetBtn.addEventListener('click', reset);
+        
+        // Initialize
+        factorBtn.disabled = true;
+    </script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Signatures Demo - RSA</title>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; }
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #FAF9F7;
+            color: #16171a;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #16171a;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .keys-display {
+            background: white;
+            border: 2px solid #427b8a;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 40px;
+            font-family: 'IBM Plex Mono', monospace;
+        }
+        
+        .keys-display h3 {
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #427b8a;
+        }
+        
+        .key-item {
+            display: inline-block;
+            margin-right: 30px;
+            font-size: 1rem;
+        }
+        
+        .key-label {
+            color: #8b5e3c;
+            font-weight: 500;
+        }
+        
+        .panels {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 900px) {
+            .panels {
+                grid-template-columns: 1fr;
+            }
+            .arrow {
+                display: none;
+            }
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        
+        .panel h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #427b8a;
+        }
+        
+        .panel-number {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 15px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            border: 1px solid #427b8a;
+            background: transparent;
+            color: #427b8a;
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #427b8a;
+            color: white;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .step {
+            margin: 15px 0;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            border-left: 3px solid #427b8a;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+        
+        .step.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .step-label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .step-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            color: #16171a;
+            word-break: break-all;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        
+        .result.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .result.valid {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #28a745;
+        }
+        
+        .result.invalid {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #dc3545;
+        }
+        
+        .result-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        .pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .mismatch {
+            background: #f8d7da;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        
+        .arrow {
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: #427b8a;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Digital Signatures Demo</h1>
+        <p class="subtitle">Interactive demonstration of RSA digital signatures</p>
+        
+        <div class="keys-display">
+            <h3>RSA Key Pair</h3>
+            <div class="key-item">
+                <span class="key-label">n =</span> 3233
+            </div>
+            <div class="key-item">
+                <span class="key-label">e =</span> 17 <span style="color: #999;">(public exponent)</span>
+            </div>
+            <div class="key-item">
+                <span class="key-label">d =</span> 2753 <span style="color: #999;">(private exponent)</span>
+            </div>
+        </div>
+        
+        <div class="panels">
+            <!-- Panel 1: Sign -->
+            <div class="panel">
+                <div class="arrow">→</div>
+                <h2>Sign</h2>
+                <p class="panel-number">Step 1</p>
+                
+                <label for="message" style="font-size: 0.9rem; font-weight: 500; display: block; margin-bottom: 5px;">Message:</label>
+                <textarea id="message">Hello World</textarea>
+                
+                <button id="signBtn">Sign Message</button>
+                
+                <div id="signSteps"></div>
+            </div>
+            
+            <!-- Panel 2: Verify -->
+            <div class="panel">
+                <div class="arrow">→</div>
+                <h2>Verify</h2>
+                <p class="panel-number">Step 2</p>
+                
+                <div id="verifyContent">
+                    <p style="color: #999; font-style: italic;">Sign a message first...</p>
+                </div>
+            </div>
+            
+            <!-- Panel 3: Tamper -->
+            <div class="panel">
+                <h2>Tamper</h2>
+                <p class="panel-number">Step 3</p>
+                
+                <div id="tamperContent">
+                    <p style="color: #999; font-style: italic;">Verify a signature first...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // RSA parameters
+        const n = 3233n;
+        const e = 17n;
+        const d = 2753n;
+        
+        let currentMessage = '';
+        let currentSignature = 0n;
+        let currentHash = 0n;
+        
+        // Modular exponentiation using BigInt
+        function modPow(base, exponent, modulus) {
+            if (modulus === 1n) return 0n;
+            let result = 1n;
+            base = base % modulus;
+            while (exponent > 0n) {
+                if (exponent % 2n === 1n) {
+                    result = (result * base) % modulus;
+                }
+                exponent = exponent / 2n;
+                base = (base * base) % modulus;
+            }
+            return result;
+        }
+        
+        // Simple hash: sum of ASCII values mod n
+        function hashMessage(message) {
+            let sum = 0;
+            for (let i = 0; i < message.length; i++) {
+                sum += message.charCodeAt(i);
+            }
+            return BigInt(sum) % n;
+        }
+        
+        // Animate steps
+        function showStep(container, label, value, delay) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const step = document.createElement('div');
+                    step.className = 'step';
+                    step.innerHTML = `
+                        <div class="step-label">${label}</div>
+                        <div class="step-value">${value}</div>
+                    `;
+                    container.appendChild(step);
+                    // Trigger animation
+                    setTimeout(() => step.classList.add('visible'), 10);
+                    resolve();
+                }, delay);
+            });
+        }
+        
+        // Sign message
+        async function signMessage() {
+            const signBtn = document.getElementById('signBtn');
+            signBtn.disabled = true;
+            
+            const message = document.getElementById('message').value;
+            currentMessage = message;
+            
+            const signSteps = document.getElementById('signSteps');
+            signSteps.innerHTML = '';
+            
+            // Step 1: Show message
+            await showStep(signSteps, 'Message:', `"${message}"`, 0);
+            
+            // Step 2: Compute hash
+            const hash = hashMessage(message);
+            currentHash = hash;
+            let asciiSum = 0;
+            for (let i = 0; i < message.length; i++) {
+                asciiSum += message.charCodeAt(i);
+            }
+            await showStep(signSteps, 'Hash (sum of ASCII mod n):', `(${asciiSum}) mod ${n} = ${hash}`, 400);
+            
+            // Step 3: Sign (hash^d mod n)
+            const signature = modPow(hash, d, n);
+            currentSignature = signature;
+            await showStep(signSteps, 'Signature (hash^d mod n):', `${hash}^${d} mod ${n} = ${signature}`, 400);
+            
+            signBtn.disabled = false;
+            
+            // Enable verification
+            verifySignature();
+        }
+        
+        // Verify signature
+        async function verifySignature(tampered = false) {
+            const verifyContent = document.getElementById('verifyContent');
+            verifyContent.innerHTML = '';
+            
+            const message = tampered ? currentMessage : currentMessage;
+            
+            await showStep(verifyContent, 'Message:', `"${message}"`, 0);
+            await showStep(verifyContent, 'Signature:', `${currentSignature}`, 200);
+            
+            // Decrypt signature
+            const decryptedHash = modPow(currentSignature, e, n);
+            await showStep(verifyContent, 'Decrypt signature (s^e mod n):', `${currentSignature}^${e} mod ${n} = ${decryptedHash}`, 400);
+            
+            // Compute hash of message
+            const messageHash = hashMessage(message);
+            await showStep(verifyContent, 'Hash of message:', `${messageHash}`, 600);
+            
+            // Compare
+            const valid = decryptedHash === messageHash;
+            
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            const result = document.createElement('div');
+            result.className = `result ${valid ? 'valid' : 'invalid'}`;
+            result.innerHTML = `
+                <span class="result-icon pulse">${valid ? '✓' : '✗'}</span>
+                ${valid ? 'Signature Valid!' : 'Signature Invalid!'}
+                ${!valid ? `<div style="font-size: 0.85rem; margin-top: 10px;">Expected hash: <span class="mismatch">${decryptedHash}</span><br>Actual hash: <span class="mismatch">${messageHash}</span></div>` : ''}
+            `;
+            verifyContent.appendChild(result);
+            setTimeout(() => result.classList.add('visible'), 10);
+            
+            // Enable tampering
+            if (valid) {
+                const tamperContent = document.getElementById('tamperContent');
+                tamperContent.innerHTML = `
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Modify the message to see what happens to the signature verification.</p>
+                    <button id="tamperBtn">Tamper with Message</button>
+                `;
+                
+                document.getElementById('tamperBtn').addEventListener('click', tamperMessage);
+            }
+        }
+        
+        // Tamper with message
+        async function tamperMessage() {
+            const tamperBtn = document.getElementById('tamperBtn');
+            tamperBtn.disabled = true;
+            
+            // Change one character in the message
+            let tamperedMessage = currentMessage;
+            if (tamperedMessage.includes('World')) {
+                tamperedMessage = tamperedMessage.replace('World', 'World!');
+            } else if (tamperedMessage.length > 0) {
+                tamperedMessage = tamperedMessage.substring(0, tamperedMessage.length - 1) + 'X';
+            }
+            
+            const tamperContent = document.getElementById('tamperContent');
+            tamperContent.innerHTML = '';
+            
+            await showStep(tamperContent, 'Original message:', `"${currentMessage}"`, 0);
+            await showStep(tamperContent, 'Tampered message:', `"<span class="highlight">${tamperedMessage}</span>"`, 300);
+            await showStep(tamperContent, 'Original signature (unchanged):', `${currentSignature}`, 600);
+            
+            // Now verify with tampered message
+            await new Promise(resolve => setTimeout(resolve, 900));
+            
+            const verifyContent = document.getElementById('verifyContent');
+            verifyContent.innerHTML = '<h3 style="margin-bottom: 15px; color: #8b5e3c;">Verifying Tampered Message</h3>';
+            
+            await showStep(verifyContent, 'Message:', `"<span class="highlight">${tamperedMessage}</span>"`, 0);
+            await showStep(verifyContent, 'Signature:', `${currentSignature}`, 200);
+            
+            // Decrypt signature
+            const decryptedHash = modPow(currentSignature, e, n);
+            await showStep(verifyContent, 'Decrypt signature (s^e mod n):', `${currentSignature}^${e} mod ${n} = ${decryptedHash}`, 400);
+            
+            // Compute hash of tampered message
+            const messageHash = hashMessage(tamperedMessage);
+            await showStep(verifyContent, 'Hash of tampered message:', `${messageHash}`, 600);
+            
+            // Compare
+            await new Promise(resolve => setTimeout(resolve, 800));
+            
+            const result = document.createElement('div');
+            result.className = 'result invalid';
+            result.innerHTML = `
+                <span class="result-icon pulse">✗</span>
+                Signature Invalid!
+                <div style="font-size: 0.85rem; margin-top: 10px;">
+                    Decrypted hash: <span class="mismatch">${decryptedHash}</span><br>
+                    Actual hash: <span class="mismatch">${messageHash}</span><br>
+                    <span style="color: #999;">The signature proves the message was altered!</span>
+                </div>
+            `;
+            verifyContent.appendChild(result);
+            setTimeout(() => result.classList.add('visible'), 10);
+        }
+        
+        // Event listeners
+        document.getElementById('signBtn').addEventListener('click', signMessage);
+    </script>
+</body>
+</html>

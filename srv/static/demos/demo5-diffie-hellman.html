@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diffie-Hellman Key Exchange Demo</title>
+    <style>
+        html, body { margin: 0; padding: 0; overflow: hidden; }
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', sans-serif;
+            background: #FAF9F7;
+            color: #16171a;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+        
+        .params {
+            text-align: center;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .params-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #427b8a;
+        }
+        
+        .params-values {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.1em;
+            color: #427b8a;
+        }
+        
+        .exchange-area {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            min-height: 500px;
+        }
+        
+        .person {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .person-name {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .value-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            min-height: 80px;
+            transition: all 0.3s ease;
+        }
+        
+        .value-label {
+            font-size: 0.85em;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .value-content {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        
+        .value-box.private {
+            background: #ffe5e5;
+            border: 2px solid #ff6b6b;
+        }
+        
+        .value-box.private .value-label {
+            color: #c92a2a;
+        }
+        
+        .value-box.private .value-content {
+            color: #c92a2a;
+        }
+        
+        .value-box.public {
+            background: #e0f2f5;
+            border: 2px solid #427b8a;
+        }
+        
+        .value-box.public .value-label {
+            color: #427b8a;
+        }
+        
+        .value-box.public .value-content {
+            color: #427b8a;
+        }
+        
+        .value-box.shared {
+            background: #fff9db;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .value-box.shared .value-label {
+            color: #8b7500;
+        }
+        
+        .value-box.shared .value-content {
+            color: #8b7500;
+            font-size: 1.5em;
+        }
+        
+        .public-channel {
+            border: 2px dashed #427b8a;
+            border-radius: 8px;
+            padding: 20px;
+            background: rgba(66, 123, 138, 0.03);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .channel-label {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #427b8a;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+        
+        .eve-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+        
+        .eve-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #8b5e3c;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            margin: 0 auto 10px;
+            border: 3px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .eve-label {
+            font-weight: 600;
+            color: #8b5e3c;
+            margin-bottom: 5px;
+        }
+        
+        .eve-sees {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85em;
+            color: #666;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .packet {
+            position: absolute;
+            background: #427b8a;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 25px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+            opacity: 0;
+            box-shadow: 0 4px 12px rgba(66, 123, 138, 0.3);
+            z-index: 10;
+        }
+        
+        .packet.animate-to-bob {
+            animation: moveToRight 2s ease-in-out forwards;
+        }
+        
+        .packet.animate-to-alice {
+            animation: moveToLeft 2s ease-in-out forwards;
+        }
+        
+        @keyframes moveToRight {
+            0% {
+                left: 0;
+                top: 120px;
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            10% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                top: 200px;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                left: 100%;
+                top: 120px;
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+        
+        @keyframes moveToLeft {
+            0% {
+                right: 0;
+                top: 180px;
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            10% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                top: 260px;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                right: 100%;
+                top: 180px;
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+        
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            font-family: 'IBM Plex Mono', monospace;
+            border: 1px solid #427b8a;
+            background: transparent;
+            color: #427b8a;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.2s ease;
+        }
+        
+        button:hover {
+            background: #427b8a;
+            color: white;
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        button:disabled:hover {
+            background: transparent;
+            color: #427b8a;
+        }
+        
+        .status {
+            text-align: center;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .calculation {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .highlight {
+            animation: pulse 0.5s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Diffie-Hellman Key Exchange</h1>
+        <p class="subtitle">Watch how Alice and Bob establish a shared secret over a public channel</p>
+        
+        <div class="params">
+            <div class="params-title">Public Parameters (Known to Everyone)</div>
+            <div class="params-values">Prime p = 23, Generator g = 5</div>
+        </div>
+        
+        <div class="status" id="status">Click "New Exchange" to begin</div>
+        
+        <div class="controls">
+            <button id="newExchange">New Exchange</button>
+        </div>
+        
+        <div class="exchange-area" id="exchangeArea">
+            <!-- Alice -->
+            <div class="person">
+                <div class="person-name">Alice</div>
+                
+                <div class="value-box private" id="alice-secret">
+                    <div class="value-label">🔒 Private Secret (a)</div>
+                    <div class="value-content" id="alice-a">—</div>
+                </div>
+                
+                <div class="value-box public" id="alice-public">
+                    <div class="value-label">📢 Public Value (A)</div>
+                    <div class="value-content" id="alice-A">—</div>
+                    <div class="calculation" id="alice-A-calc"></div>
+                </div>
+                
+                <div class="value-box" id="alice-received">
+                    <div class="value-label">📨 Received from Bob</div>
+                    <div class="value-content" id="alice-B">—</div>
+                </div>
+                
+                <div class="value-box" id="alice-shared">
+                    <div class="value-label">🔑 Shared Secret (s)</div>
+                    <div class="value-content" id="alice-s">—</div>
+                    <div class="calculation" id="alice-s-calc"></div>
+                </div>
+            </div>
+            
+            <!-- Public Channel -->
+            <div class="public-channel">
+                <div class="channel-label">PUBLIC CHANNEL</div>
+                
+                <div class="eve-container">
+                    <div class="eve-icon">👁️</div>
+                    <div class="eve-label">Eve (Eavesdropper)</div>
+                    <div class="eve-sees" id="eve-sees">Waiting...</div>
+                </div>
+            </div>
+            
+            <!-- Bob -->
+            <div class="person">
+                <div class="person-name">Bob</div>
+                
+                <div class="value-box private" id="bob-secret">
+                    <div class="value-label">🔒 Private Secret (b)</div>
+                    <div class="value-content" id="bob-b">—</div>
+                </div>
+                
+                <div class="value-box public" id="bob-public">
+                    <div class="value-label">📢 Public Value (B)</div>
+                    <div class="value-content" id="bob-B">—</div>
+                    <div class="calculation" id="bob-B-calc"></div>
+                </div>
+                
+                <div class="value-box" id="bob-received">
+                    <div class="value-label">📨 Received from Alice</div>
+                    <div class="value-content" id="bob-A">—</div>
+                </div>
+                
+                <div class="value-box" id="bob-shared">
+                    <div class="value-label">🔑 Shared Secret (s)</div>
+                    <div class="value-content" id="bob-s">—</div>
+                    <div class="calculation" id="bob-s-calc"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Constants
+        const p = 23;
+        const g = 5;
+        
+        // State
+        let a, b, A, B, s;
+        let isAnimating = false;
+        
+        // Utility: Modular exponentiation
+        function modPow(base, exp, mod) {
+            let result = 1;
+            base = base % mod;
+            while (exp > 0) {
+                if (exp % 2 === 1) {
+                    result = (result * base) % mod;
+                }
+                exp = Math.floor(exp / 2);
+                base = (base * base) % mod;
+            }
+            return result;
+        }
+        
+        // Random number between min and max (inclusive)
+        function random(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        
+        // Sleep utility
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // Update status message
+        function setStatus(message) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.classList.remove('fade-in');
+            void status.offsetWidth; // Trigger reflow
+            status.classList.add('fade-in');
+        }
+        
+        // Highlight element
+        function highlight(elementId) {
+            const el = document.getElementById(elementId);
+            el.classList.remove('highlight');
+            void el.offsetWidth; // Trigger reflow
+            el.classList.add('highlight');
+        }
+        
+        // Create and animate packet
+        function animatePacket(value, label, direction) {
+            return new Promise(resolve => {
+                const channel = document.querySelector('.public-channel');
+                const packet = document.createElement('div');
+                packet.className = 'packet';
+                packet.textContent = `${label} = ${value}`;
+                
+                if (direction === 'right') {
+                    packet.classList.add('animate-to-bob');
+                } else {
+                    packet.classList.add('animate-to-alice');
+                }
+                
+                channel.appendChild(packet);
+                
+                setTimeout(() => {
+                    packet.remove();
+                    resolve();
+                }, 2000);
+            });
+        }
+        
+        // Reset all values
+        function reset() {
+            document.getElementById('alice-a').textContent = '—';
+            document.getElementById('alice-A').textContent = '—';
+            document.getElementById('alice-A-calc').textContent = '';
+            document.getElementById('alice-B').textContent = '—';
+            document.getElementById('alice-s').textContent = '—';
+            document.getElementById('alice-s-calc').textContent = '';
+            
+            document.getElementById('bob-b').textContent = '—';
+            document.getElementById('bob-B').textContent = '—';
+            document.getElementById('bob-B-calc').textContent = '';
+            document.getElementById('bob-A').textContent = '—';
+            document.getElementById('bob-s').textContent = '—';
+            document.getElementById('bob-s-calc').textContent = '';
+            
+            document.getElementById('eve-sees').textContent = 'Waiting...';
+            
+            document.getElementById('alice-shared').classList.remove('shared');
+            document.getElementById('bob-shared').classList.remove('shared');
+        }
+        
+        // Main animation sequence
+        async function runExchange() {
+            if (isAnimating) return;
+            isAnimating = true;
+            
+            const btn = document.getElementById('newExchange');
+            btn.disabled = true;
+            
+            reset();
+            
+            // Step 1: Generate secrets
+            setStatus('Step 1: Alice and Bob each pick a private secret');
+            await sleep(800);
+            
+            a = random(1, 20);
+            b = random(1, 20);
+            
+            document.getElementById('alice-a').textContent = a;
+            highlight('alice-secret');
+            await sleep(500);
+            
+            document.getElementById('bob-b').textContent = b;
+            highlight('bob-secret');
+            await sleep(1500);
+            
+            // Step 2: Compute public values
+            setStatus('Step 2: Each computes their public value using g^secret mod p');
+            await sleep(800);
+            
+            A = modPow(g, a, p);
+            document.getElementById('alice-A').textContent = A;
+            document.getElementById('alice-A-calc').textContent = `= ${g}^${a} mod ${p} = ${A}`;
+            highlight('alice-public');
+            await sleep(500);
+            
+            B = modPow(g, b, p);
+            document.getElementById('bob-B').textContent = B;
+            document.getElementById('bob-B-calc').textContent = `= ${g}^${b} mod ${p} = ${B}`;
+            highlight('bob-public');
+            await sleep(1500);
+            
+            // Step 3: Exchange public values
+            setStatus('Step 3: Alice and Bob exchange their public values over the public channel');
+            await sleep(500);
+            
+            // Send A to Bob
+            const packetA = animatePacket(A, 'A', 'right');
+            await sleep(1000);
+            
+            // Send B to Alice (overlapping animation)
+            const packetB = animatePacket(B, 'B', 'left');
+            
+            // Update Eve's view
+            document.getElementById('eve-sees').innerHTML = 
+                `Sees: g=${g}, p=${p}<br>A=${A}, B=${B}<br>❌ Can't compute secret!`;
+            
+            // Wait for packets to arrive
+            await Promise.all([packetA, packetB]);
+            
+            document.getElementById('alice-B').textContent = B;
+            highlight('alice-received');
+            await sleep(300);
+            
+            document.getElementById('bob-A').textContent = A;
+            highlight('bob-received');
+            await sleep(1200);
+            
+            // Step 4: Compute shared secret
+            setStatus('Step 4: Each computes the shared secret using the received public value');
+            await sleep(800);
+            
+            s = modPow(B, a, p);
+            document.getElementById('alice-s').textContent = s;
+            document.getElementById('alice-s-calc').textContent = `= ${B}^${a} mod ${p} = ${s}`;
+            document.getElementById('alice-shared').classList.add('shared');
+            highlight('alice-shared');
+            await sleep(500);
+            
+            const bobSecret = modPow(A, b, p);
+            document.getElementById('bob-s').textContent = bobSecret;
+            document.getElementById('bob-s-calc').textContent = `= ${A}^${b} mod ${p} = ${bobSecret}`;
+            document.getElementById('bob-shared').classList.add('shared');
+            highlight('bob-shared');
+            await sleep(1500);
+            
+            // Step 5: Success!
+            setStatus(`✅ Success! Alice and Bob now share the secret key: ${s}`);
+            
+            btn.disabled = false;
+            isAnimating = false;
+        }
+        
+        // Event listeners
+        document.getElementById('newExchange').addEventListener('click', runExchange);
+        
+        // Auto-start on load
+        window.addEventListener('load', () => {
+            setTimeout(runExchange, 500);
+        });
+    </script>
+</body>
+</html>

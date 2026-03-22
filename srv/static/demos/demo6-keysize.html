@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Key Size Security Visualization</title>
     <style>
-        html, body { margin: 0; padding: 0; overflow: hidden; }
+        html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
         
         * {
@@ -18,7 +18,7 @@
             font-family: 'IBM Plex Sans', sans-serif;
             background: #FAF9F7;
             color: #16171a;
-            padding: 40px 20px;
+            padding: 16px 20px;
             min-height: 100vh;
         }
         
@@ -28,7 +28,7 @@
         }
         
         h1 {
-            font-size: 2.5em;
+            font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 10px;
             color: #16171a;
@@ -43,7 +43,7 @@
         
         .control-panel {
             background: white;
-            padding: 30px;
+            padding: 14px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
             margin-bottom: 30px;
@@ -147,7 +147,7 @@
         
         .brute-force-section {
             background: white;
-            padding: 30px;
+            padding: 14px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
             margin-bottom: 30px;
@@ -221,7 +221,7 @@
         
         .timeline-section {
             background: white;
-            padding: 30px;
+            padding: 14px;
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
         }
@@ -298,7 +298,7 @@
             }
             
             h1 {
-                font-size: 2em;
+                font-size: 1.3rem;
             }
         }
     </style>
@@ -685,5 +685,21 @@
         // Initialize
         updateDisplay();
     </script>
+
+<script>
+// Auto-resize: tell parent our height
+function notifyHeight() {
+  var h = document.documentElement.scrollHeight;
+  window.parent.postMessage({type:'demo-resize', height: h, src: location.pathname}, '*');
+}
+window.addEventListener('load', function() {
+  // Brief delay to let content render
+  setTimeout(notifyHeight, 100);
+  setTimeout(notifyHeight, 500);
+  setTimeout(notifyHeight, 1500);
+  // Also on any resize/mutation
+  new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
+});
+</script>
 </body>
 </html>

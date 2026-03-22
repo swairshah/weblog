@@ -27,27 +27,23 @@ function toggleTheme() {
   }
 })();
 
-// Auto-resize demo iframes to fit content (no scrollbars)
-function resizeIframe(iframe) {
-  try {
-    var h = iframe.contentWindow.document.documentElement.scrollHeight;
-    if (h > 50) iframe.style.height = h + 'px';
-  } catch(e) {}
-}
-
 // Toggle demo collapse
 function toggleDemo(btn) {
   var wrap = btn.closest('.demo-wrap');
   if (wrap) wrap.classList.toggle('collapsed');
 }
 
-// On page load, resize all demo iframes
-document.addEventListener('DOMContentLoaded', function() {
-  var frames = document.querySelectorAll('.demo-frame');
-  frames.forEach(function(f) {
-    f.addEventListener('load', function() { resizeIframe(f); });
-    // Also try after a delay for slow-rendering content
-    setTimeout(function() { resizeIframe(f); }, 1500);
-    setTimeout(function() { resizeIframe(f); }, 3000);
-  });
+// Listen for postMessage from demo iframes to auto-resize
+window.addEventListener('message', function(e) {
+  if (e.data && e.data.type === 'demo-resize' && e.data.height) {
+    var iframes = document.querySelectorAll('.demo-frame');
+    for (var i = 0; i < iframes.length; i++) {
+      try {
+        if (iframes[i].contentWindow === e.source) {
+          iframes[i].style.height = e.data.height + 'px';
+          break;
+        }
+      } catch(err) {}
+    }
+  }
 });

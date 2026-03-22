@@ -5,6 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diffie-Hellman Key Exchange Demo</title>
     <style>
+
+    :root {
+      --bg: rgb(15, 17, 21);
+      --bg-secondary: rgb(26, 29, 35);
+      --bg-card: rgb(32, 35, 42);
+      --border: rgba(107, 114, 128, 0.2);
+      --text: rgb(201, 204, 209);
+      --text-bright: rgb(229, 231, 235);
+      --text-muted: rgb(107, 114, 128);
+      --text-dimmed: rgb(75, 85, 99);
+      --accent: rgb(245, 158, 11);
+      --green: rgb(16, 185, 129);
+      --green-bg: rgba(16, 185, 129, 0.08);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: rgb(239, 68, 68);
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --blue: rgb(96, 165, 250);
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --gold: rgb(234, 179, 8);
+      --gold-bg: rgba(234, 179, 8, 0.12);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-card: #f3f4f6;
+      --border: var(--border);
+      --text: #374151;
+      --text-bright: #111827;
+      --text-muted: #6b7280;
+      --text-dimmed: #9ca3af;
+      --accent: #d97706;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --green-border: rgba(5, 150, 105, 0.3);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --blue: #2563eb;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --gold: #b45309;
+      --gold-bg: rgba(180, 83, 9, 0.12);
+    }
+
+
         html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
         
@@ -15,9 +63,9 @@
         }
         
         body {
-            font-family: 'IBM Plex Sans', sans-serif;
-            background: #FAF9F7;
-            color: #16171a;
+            font-family: var(--font-mono);
+            background: var(--bg);
+            color: var(--text-bright);
             padding: 16px 20px;
             line-height: 1.6;
         }
@@ -36,14 +84,14 @@
         
         .subtitle {
             text-align: center;
-            color: #666;
+            color: var(--text-muted);
             margin-bottom: 30px;
             font-weight: 300;
         }
         
         .params {
             text-align: center;
-            background: white;
+            background: var(--bg);
             padding: 20px;
             border-radius: 8px;
             margin-bottom: 30px;
@@ -53,13 +101,13 @@
         .params-title {
             font-weight: 600;
             margin-bottom: 10px;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .params-values {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.1em;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .exchange-area {
@@ -72,7 +120,7 @@
         }
         
         .person {
-            background: white;
+            background: var(--bg);
             padding: 25px;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
@@ -87,7 +135,7 @@
         }
         
         .value-box {
-            background: #f5f5f5;
+            background: var(--bg-secondary);
             padding: 15px;
             border-radius: 6px;
             margin-bottom: 15px;
@@ -104,39 +152,39 @@
         }
         
         .value-content {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.2em;
             font-weight: 500;
         }
         
         .value-box.private {
-            background: #ffe5e5;
-            border: 2px solid #ff6b6b;
+            background: var(--red-bg);
+            border: 2px solid var(--red-border);
         }
         
         .value-box.private .value-label {
-            color: #c92a2a;
+            color: var(--red);
         }
         
         .value-box.private .value-content {
-            color: #c92a2a;
+            color: var(--red);
         }
         
         .value-box.public {
-            background: #e0f2f5;
-            border: 2px solid #427b8a;
+            background: var(--bg-secondary);
+            border: 2px solid var(--accent);
         }
         
         .value-box.public .value-label {
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .value-box.public .value-content {
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .value-box.shared {
-            background: #fff9db;
+            background: var(--gold-bg);
             border: 3px solid #ffd700;
             box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
         }
@@ -167,7 +215,7 @@
             top: 10px;
             left: 50%;
             transform: translateX(-50%);
-            background: #427b8a;
+            background: var(--accent);
             color: white;
             padding: 5px 15px;
             border-radius: 4px;
@@ -200,15 +248,15 @@
         
         .eve-label {
             font-weight: 600;
-            color: #8b5e3c;
+            color: var(--accent);
             margin-bottom: 5px;
         }
         
         .eve-sees {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.85em;
-            color: #666;
-            background: white;
+            color: var(--text-muted);
+            background: var(--bg);
             padding: 8px 12px;
             border-radius: 4px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
@@ -216,11 +264,11 @@
         
         .packet {
             position: absolute;
-            background: #427b8a;
+            background: var(--accent);
             color: white;
             padding: 12px 18px;
             border-radius: 25px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-weight: 500;
             opacity: 0;
             box-shadow: 0 4px 12px rgba(66, 123, 138, 0.3);
@@ -291,10 +339,10 @@
         }
         
         button {
-            font-family: 'IBM Plex Mono', monospace;
-            border: 1px solid #427b8a;
+            font-family: var(--font-mono);
+            border: 1px solid var(--accent);
             background: transparent;
-            color: #427b8a;
+            color: var(--accent);
             padding: 8px 20px;
             border-radius: 4px;
             cursor: pointer;
@@ -303,7 +351,7 @@
         }
         
         button:hover {
-            background: #427b8a;
+            background: var(--accent);
             color: white;
         }
         
@@ -314,12 +362,12 @@
         
         button:disabled:hover {
             background: transparent;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .status {
             text-align: center;
-            background: white;
+            background: var(--bg);
             padding: 15px;
             border-radius: 8px;
             margin-bottom: 20px;
@@ -332,9 +380,9 @@
         }
         
         .calculation {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.9em;
-            color: #666;
+            color: var(--text-muted);
             margin-top: 5px;
         }
         
@@ -661,6 +709,30 @@ window.addEventListener('load', function() {
   // Also on any resize/mutation
   new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
 });
+</script>
+
+<script>
+(function(){
+  // Sync theme from parent page
+  function applyTheme(theme) {
+    if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  // Check parent's theme
+  try {
+    var pt = window.parent.document.documentElement.getAttribute('data-theme');
+    applyTheme(pt);
+  } catch(e) {}
+  // Listen for theme changes from parent
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'theme-change') applyTheme(e.data.theme);
+  });
+  // Also check localStorage directly
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light') applyTheme('light');
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>

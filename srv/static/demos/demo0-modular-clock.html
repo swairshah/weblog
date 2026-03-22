@@ -5,6 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modular Arithmetic Clock</title>
     <style>
+
+    :root {
+      --bg: rgb(15, 17, 21);
+      --bg-secondary: rgb(26, 29, 35);
+      --bg-card: rgb(32, 35, 42);
+      --border: rgba(107, 114, 128, 0.2);
+      --text: rgb(201, 204, 209);
+      --text-bright: rgb(229, 231, 235);
+      --text-muted: rgb(107, 114, 128);
+      --text-dimmed: rgb(75, 85, 99);
+      --accent: rgb(245, 158, 11);
+      --green: rgb(16, 185, 129);
+      --green-bg: rgba(16, 185, 129, 0.08);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: rgb(239, 68, 68);
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --blue: rgb(96, 165, 250);
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --gold: rgb(234, 179, 8);
+      --gold-bg: rgba(234, 179, 8, 0.12);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-card: #f3f4f6;
+      --border: var(--border);
+      --text: #374151;
+      --text-bright: #111827;
+      --text-muted: #6b7280;
+      --text-dimmed: #9ca3af;
+      --accent: #d97706;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --green-border: rgba(5, 150, 105, 0.3);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --blue: #2563eb;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --gold: #b45309;
+      --gold-bg: rgba(180, 83, 9, 0.12);
+    }
+
+
         html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
         
@@ -15,9 +63,9 @@
         }
         
         body {
-            background: #FAF9F7;
-            color: #16171a;
-            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-bright);
+            font-family: var(--font-mono);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -39,13 +87,13 @@
         
         .subtitle {
             text-align: center;
-            color: #555;
+            color: var(--text-muted);
             margin-bottom: 2rem;
             font-size: 0.95rem;
         }
         
         .controls {
-            background: white;
+            background: var(--bg);
             padding: 1.5rem;
             border-radius: 8px;
             margin-bottom: 2rem;
@@ -69,27 +117,27 @@
         
         select, input[type="text"] {
             width: 100%;
-            border: 1px solid #eae7e3;
+            border: 1px solid var(--border);
             padding: 8px 12px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.95rem;
             border-radius: 4px;
-            background: white;
+            background: var(--bg);
         }
         
         input[type="text"]:focus,
         select:focus {
             outline: none;
-            border-color: #427b8a;
+            border-color: var(--accent);
         }
         
         button {
-            border: 1px solid #427b8a;
+            border: 1px solid var(--accent);
             background: transparent;
-            color: #427b8a;
+            color: var(--accent);
             padding: 8px 20px;
             border-radius: 4px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.9rem;
             cursor: pointer;
             transition: all 0.2s;
@@ -97,7 +145,7 @@
         }
         
         button:hover {
-            background: #427b8a;
+            background: var(--accent);
             color: white;
         }
         
@@ -106,7 +154,7 @@
         }
         
         .clock-container {
-            background: white;
+            background: var(--bg);
             padding: 2rem;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
@@ -121,28 +169,28 @@
         
         .result {
             text-align: center;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.1rem;
             padding: 1rem;
-            background: white;
+            background: var(--bg);
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
             min-height: 3rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #555;
+            color: var(--text-muted);
         }
         
         .result.active {
-            color: #16171a;
+            color: var(--text-bright);
             font-weight: 500;
         }
         
         .examples {
             margin-top: 1rem;
             padding: 1rem;
-            background: #f5f3f0;
+            background: var(--bg-secondary);
             border-radius: 4px;
             font-size: 0.85rem;
         }
@@ -150,12 +198,12 @@
         .examples strong {
             display: block;
             margin-bottom: 0.5rem;
-            color: #16171a;
+            color: var(--text-bright);
         }
         
         .examples code {
-            font-family: 'IBM Plex Mono', monospace;
-            background: white;
+            font-family: var(--font-mono);
+            background: var(--bg);
             padding: 2px 6px;
             border-radius: 3px;
             margin-right: 0.5rem;
@@ -249,7 +297,7 @@
             circle.setAttribute('cy', centerY);
             circle.setAttribute('r', radius);
             circle.setAttribute('fill', 'none');
-            circle.setAttribute('stroke', '#16171a');
+            circle.setAttribute('stroke', getComputedStyle(document.documentElement).getPropertyValue('--text-dimmed').trim());
             circle.setAttribute('stroke-width', '2');
             svg.appendChild(circle);
             
@@ -267,7 +315,7 @@
                 text.setAttribute('dominant-baseline', 'middle');
                 text.setAttribute('font-family', 'IBM Plex Mono, monospace');
                 text.setAttribute('font-size', currentModulus > 13 ? '14' : '16');
-                text.setAttribute('fill', '#555');
+                text.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim());
                 text.setAttribute('id', `num-${i}`);
                 text.textContent = i;
                 svg.appendChild(text);
@@ -347,7 +395,7 @@
             // Show result equation
             const rawResult = steps[steps.length - 1].value;
             const opSymbol = parsed.op === '*' ? '×' : parsed.op;
-            resultDiv.innerHTML = `<span>${parsed.a} ${opSymbol} ${parsed.b} = ${rawResult} ≡ <strong style="color: #8b5e3c;">${result}</strong> (mod ${currentModulus})</span>`;
+            resultDiv.innerHTML = `<span>${parsed.a} ${opSymbol} ${parsed.b} = ${rawResult} ≡ <strong style="color: var(--accent);">${result}</strong> (mod ${currentModulus})</span>`;
             resultDiv.classList.add('active');
             
             animating = false;
@@ -402,7 +450,7 @@
                 dot.setAttribute('cx', dotX);
                 dot.setAttribute('cy', dotY);
                 dot.setAttribute('r', '8');
-                dot.setAttribute('fill', '#427b8a');
+                dot.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
                 dot.setAttribute('filter', 'url(#glow)');
                 arcGroup.appendChild(dot);
                 
@@ -435,7 +483,7 @@
                     circle.setAttribute('cy', cy);
                     circle.setAttribute('r', r);
                     circle.setAttribute('fill', 'none');
-                    circle.setAttribute('stroke', '#427b8a');
+                    circle.setAttribute('stroke', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
                     circle.setAttribute('stroke-width', '3');
                     circle.setAttribute('opacity', 0.3 + (i * 0.1));
                     parent.appendChild(circle);
@@ -450,7 +498,7 @@
                     
                     const d = `M ${startX} ${startY} A ${r} ${r} 0 ${remLargeArc} 1 ${remEndX} ${remEndY}`;
                     path.setAttribute('d', d);
-                    path.setAttribute('stroke', '#427b8a');
+                    path.setAttribute('stroke', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
                     path.setAttribute('stroke-width', '3');
                     path.setAttribute('fill', 'none');
                     path.setAttribute('opacity', '0.6');
@@ -459,7 +507,7 @@
             } else {
                 const d = `M ${startX} ${startY} A ${r} ${r} 0 ${largeArc} 1 ${endX} ${endY}`;
                 path.setAttribute('d', d);
-                path.setAttribute('stroke', '#427b8a');
+                path.setAttribute('stroke', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
                 path.setAttribute('stroke-width', '3');
                 path.setAttribute('fill', 'none');
                 path.setAttribute('opacity', '0.6');
@@ -470,7 +518,7 @@
         function highlightNumber(num) {
             const text = document.getElementById(`num-${num}`);
             if (text) {
-                text.setAttribute('fill', '#8b5e3c');
+                text.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
                 text.setAttribute('font-weight', '600');
                 text.setAttribute('font-size', currentModulus > 13 ? '18' : '20');
                 
@@ -502,7 +550,7 @@
             for (let i = 0; i < currentModulus; i++) {
                 const text = document.getElementById(`num-${i}`);
                 if (text) {
-                    text.setAttribute('fill', '#555');
+                    text.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim());
                     text.setAttribute('font-weight', 'normal');
                     text.setAttribute('font-size', currentModulus > 13 ? '14' : '16');
                     text.removeAttribute('filter');
@@ -533,6 +581,30 @@ window.addEventListener('load', function() {
   // Also on any resize/mutation
   new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
 });
+</script>
+
+<script>
+(function(){
+  // Sync theme from parent page
+  function applyTheme(theme) {
+    if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  // Check parent's theme
+  try {
+    var pt = window.parent.document.documentElement.getAttribute('data-theme');
+    applyTheme(pt);
+  } catch(e) {}
+  // Listen for theme changes from parent
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'theme-change') applyTheme(e.data.theme);
+  });
+  // Also check localStorage directly
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light') applyTheme('light');
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>

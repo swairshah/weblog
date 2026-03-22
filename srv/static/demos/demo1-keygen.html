@@ -5,6 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RSA Key Generation Demo</title>
     <style>
+
+    :root {
+      --bg: rgb(15, 17, 21);
+      --bg-secondary: rgb(26, 29, 35);
+      --bg-card: rgb(32, 35, 42);
+      --border: rgba(107, 114, 128, 0.2);
+      --text: rgb(201, 204, 209);
+      --text-bright: rgb(229, 231, 235);
+      --text-muted: rgb(107, 114, 128);
+      --text-dimmed: rgb(75, 85, 99);
+      --accent: rgb(245, 158, 11);
+      --green: rgb(16, 185, 129);
+      --green-bg: rgba(16, 185, 129, 0.08);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: rgb(239, 68, 68);
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --blue: rgb(96, 165, 250);
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --gold: rgb(234, 179, 8);
+      --gold-bg: rgba(234, 179, 8, 0.12);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-card: #f3f4f6;
+      --border: var(--border);
+      --text: #374151;
+      --text-bright: #111827;
+      --text-muted: #6b7280;
+      --text-dimmed: #9ca3af;
+      --accent: #d97706;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --green-border: rgba(5, 150, 105, 0.3);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --blue: #2563eb;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --gold: #b45309;
+      --gold-bg: rgba(180, 83, 9, 0.12);
+    }
+
+
         html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
         
@@ -15,9 +63,9 @@
         }
         
         body {
-            background: #FAF9F7;
-            color: #16171a;
-            font-family: 'IBM Plex Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text-bright);
+            font-family: var(--font-mono);
             padding: 16px 20px;
             line-height: 1.6;
         }
@@ -31,32 +79,32 @@
             font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
-            color: #16171a;
+            color: var(--text-bright);
         }
         
         .subtitle {
             font-size: 1rem;
-            color: #666;
+            color: var(--text-muted);
             margin-bottom: 2rem;
             font-weight: 300;
         }
         
         .button {
-            border: 1px solid #427b8a;
+            border: 1px solid var(--accent);
             background: transparent;
-            color: #427b8a;
+            color: var(--accent);
             padding: 8px 20px;
             border-radius: 4px;
             cursor: pointer;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.9rem;
             transition: all 0.3s ease;
             margin-bottom: 2rem;
         }
         
         .button:hover {
-            background: #427b8a;
-            color: #FAF9F7;
+            background: var(--accent);
+            color: var(--bg);
         }
         
         .button:active {
@@ -64,11 +112,11 @@
         }
         
         .step {
-            background: white;
+            background: var(--bg);
             padding: 1.5rem;
             margin-bottom: 1rem;
             border-radius: 6px;
-            border-left: 3px solid #427b8a;
+            border-left: 3px solid var(--accent);
             opacity: 0;
             transform: translateY(10px);
             transition: all 0.5s ease;
@@ -81,7 +129,7 @@
         
         .step-label {
             font-weight: 500;
-            color: #8b5e3c;
+            color: var(--accent);
             margin-bottom: 0.5rem;
             font-size: 0.9rem;
             text-transform: uppercase;
@@ -89,9 +137,9 @@
         }
         
         .step-content {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.1rem;
-            color: #16171a;
+            color: var(--text-bright);
             line-height: 1.8;
         }
         
@@ -111,13 +159,13 @@
         }
         
         .public-key {
-            background: #e8f5e9;
-            border-color: #4caf50;
+            background: var(--green-bg);
+            border-color: var(--green);
         }
         
         .private-key {
-            background: #ffebee;
-            border-color: #f44336;
+            background: var(--red-bg);
+            border-color: var(--red-border);
         }
         
         .key-label {
@@ -127,22 +175,22 @@
         }
         
         .public-key .key-label {
-            color: #2e7d32;
+            color: var(--green);
         }
         
         .private-key .key-label {
-            color: #c62828;
+            color: var(--red);
         }
         
         .key-content {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1rem;
             line-height: 1.8;
         }
         
         .number {
             font-weight: 500;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         #steps-container {
@@ -150,11 +198,11 @@
         }
         
         .explanation {
-            background: #f0f0f0;
+            background: var(--bg-card);
             padding: 1rem 1.5rem;
             border-radius: 6px;
             font-size: 0.9rem;
-            color: #555;
+            color: var(--text-muted);
             margin-bottom: 2rem;
         }
     </style>
@@ -302,11 +350,11 @@
             
             // Step 5: Choose e
             const e = findE(phi);
-            await addStep('Step 5: Choose public exponent e', `e = <span class="number">${e}</span><br><small style="color: #666;">where gcd(e, φ(n)) = 1</small>`);
+            await addStep('Step 5: Choose public exponent e', `e = <span class="number">${e}</span><br><small style="color: var(--text-muted);">where gcd(e, φ(n)) = 1</small>`);
             
             // Step 6: Compute d
             const d = modInverse(e, phi);
-            await addStep('Step 6: Compute private exponent d', `d = e<sup>-1</sup> mod φ(n) = <span class="number">${d}</span><br><small style="color: #666;">where (e × d) mod φ(n) = 1</small>`);
+            await addStep('Step 6: Compute private exponent d', `d = e<sup>-1</sup> mod φ(n) = <span class="number">${d}</span><br><small style="color: var(--text-muted);">where (e × d) mod φ(n) = 1</small>`);
             
             // Show the keys
             await addKeyBox('public-key', '🔓 Public Key', `e = <span class="number">${e}</span><br>n = <span class="number">${n}</span>`);
@@ -334,6 +382,30 @@ window.addEventListener('load', function() {
   // Also on any resize/mutation
   new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
 });
+</script>
+
+<script>
+(function(){
+  // Sync theme from parent page
+  function applyTheme(theme) {
+    if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  // Check parent's theme
+  try {
+    var pt = window.parent.document.documentElement.getAttribute('data-theme');
+    applyTheme(pt);
+  } catch(e) {}
+  // Listen for theme changes from parent
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'theme-change') applyTheme(e.data.theme);
+  });
+  // Also check localStorage directly
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light') applyTheme('light');
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>

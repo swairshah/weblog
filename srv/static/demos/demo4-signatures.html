@@ -5,6 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Digital Signatures Demo - RSA</title>
     <style>
+
+    :root {
+      --bg: rgb(15, 17, 21);
+      --bg-secondary: rgb(26, 29, 35);
+      --bg-card: rgb(32, 35, 42);
+      --border: rgba(107, 114, 128, 0.2);
+      --text: rgb(201, 204, 209);
+      --text-bright: rgb(229, 231, 235);
+      --text-muted: rgb(107, 114, 128);
+      --text-dimmed: rgb(75, 85, 99);
+      --accent: rgb(245, 158, 11);
+      --green: rgb(16, 185, 129);
+      --green-bg: rgba(16, 185, 129, 0.08);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: rgb(239, 68, 68);
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --blue: rgb(96, 165, 250);
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --gold: rgb(234, 179, 8);
+      --gold-bg: rgba(234, 179, 8, 0.12);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-card: #f3f4f6;
+      --border: var(--border);
+      --text: #374151;
+      --text-bright: #111827;
+      --text-muted: #6b7280;
+      --text-dimmed: #9ca3af;
+      --accent: #d97706;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --green-border: rgba(5, 150, 105, 0.3);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --blue: #2563eb;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --gold: #b45309;
+      --gold-bg: rgba(180, 83, 9, 0.12);
+    }
+
+
         html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
         
@@ -15,9 +63,9 @@
         }
         
         body {
-            font-family: 'IBM Plex Sans', sans-serif;
-            background: #FAF9F7;
-            color: #16171a;
+            font-family: var(--font-mono);
+            background: var(--bg);
+            color: var(--text-bright);
             padding: 16px 20px;
             line-height: 1.6;
         }
@@ -31,30 +79,30 @@
             font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 10px;
-            color: #16171a;
+            color: var(--text-bright);
         }
         
         .subtitle {
             font-size: 1.1rem;
-            color: #666;
+            color: var(--text-muted);
             margin-bottom: 30px;
         }
         
         .keys-display {
-            background: white;
-            border: 2px solid #427b8a;
+            background: var(--bg);
+            border: 2px solid var(--accent);
             border-radius: 8px;
             padding: 20px;
             margin-bottom: 40px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
         }
         
         .keys-display h3 {
-            font-family: 'IBM Plex Sans', sans-serif;
+            font-family: var(--font-mono);
             font-size: 1rem;
             font-weight: 600;
             margin-bottom: 10px;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .key-item {
@@ -64,7 +112,7 @@
         }
         
         .key-label {
-            color: #8b5e3c;
+            color: var(--accent);
             font-weight: 500;
         }
         
@@ -85,7 +133,7 @@
         }
         
         .panel {
-            background: white;
+            background: var(--bg);
             border-radius: 8px;
             padding: 25px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -96,13 +144,13 @@
             font-size: 1.4rem;
             font-weight: 600;
             margin-bottom: 5px;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .panel-number {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.85rem;
-            color: #999;
+            color: var(--text-dimmed);
             margin-bottom: 15px;
         }
         
@@ -110,28 +158,28 @@
             width: 100%;
             min-height: 80px;
             padding: 12px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--border);
             border-radius: 4px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.95rem;
             resize: vertical;
             margin-bottom: 15px;
         }
         
         button {
-            border: 1px solid #427b8a;
+            border: 1px solid var(--accent);
             background: transparent;
-            color: #427b8a;
+            color: var(--accent);
             padding: 8px 20px;
             border-radius: 4px;
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.9rem;
             cursor: pointer;
             transition: all 0.2s;
         }
         
         button:hover {
-            background: #427b8a;
+            background: var(--accent);
             color: white;
         }
         
@@ -143,9 +191,9 @@
         .step {
             margin: 15px 0;
             padding: 12px;
-            background: #f5f5f5;
+            background: var(--bg-secondary);
             border-radius: 4px;
-            border-left: 3px solid #427b8a;
+            border-left: 3px solid var(--accent);
             opacity: 0;
             transform: translateY(-10px);
             transition: opacity 0.4s, transform 0.4s;
@@ -159,14 +207,14 @@
         .step-label {
             font-size: 0.85rem;
             font-weight: 500;
-            color: #666;
+            color: var(--text-muted);
             margin-bottom: 5px;
         }
         
         .step-value {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 0.95rem;
-            color: #16171a;
+            color: var(--text-bright);
             word-break: break-all;
         }
         
@@ -188,15 +236,15 @@
         }
         
         .result.valid {
-            background: #d4edda;
-            color: #155724;
-            border: 2px solid #28a745;
+            background: var(--green-bg);
+            color: var(--green);
+            border: 2px solid var(--green-border);
         }
         
         .result.invalid {
-            background: #f8d7da;
-            color: #721c24;
-            border: 2px solid #dc3545;
+            background: var(--red-bg);
+            color: var(--red);
+            border: 2px solid var(--red-border);
         }
         
         .result-icon {
@@ -221,7 +269,7 @@
         }
         
         .mismatch {
-            background: #f8d7da;
+            background: var(--red-bg);
             padding: 2px 4px;
             border-radius: 3px;
         }
@@ -232,7 +280,7 @@
             top: 50%;
             transform: translateY(-50%);
             font-size: 2rem;
-            color: #427b8a;
+            color: var(--accent);
             opacity: 0.5;
         }
     </style>
@@ -248,10 +296,10 @@
                 <span class="key-label">n =</span> 3233
             </div>
             <div class="key-item">
-                <span class="key-label">e =</span> 17 <span style="color: #999;">(public exponent)</span>
+                <span class="key-label">e =</span> 17 <span style="color: var(--text-dimmed);">(public exponent)</span>
             </div>
             <div class="key-item">
-                <span class="key-label">d =</span> 2753 <span style="color: #999;">(private exponent)</span>
+                <span class="key-label">d =</span> 2753 <span style="color: var(--text-dimmed);">(private exponent)</span>
             </div>
         </div>
         
@@ -277,7 +325,7 @@
                 <p class="panel-number">Step 2</p>
                 
                 <div id="verifyContent">
-                    <p style="color: #999; font-style: italic;">Sign a message first...</p>
+                    <p style="color: var(--text-dimmed); font-style: italic;">Sign a message first...</p>
                 </div>
             </div>
             
@@ -287,7 +335,7 @@
                 <p class="panel-number">Step 3</p>
                 
                 <div id="tamperContent">
-                    <p style="color: #999; font-style: italic;">Verify a signature first...</p>
+                    <p style="color: var(--text-dimmed); font-style: italic;">Verify a signature first...</p>
                 </div>
             </div>
         </div>
@@ -448,7 +496,7 @@
             await new Promise(resolve => setTimeout(resolve, 900));
             
             const verifyContent = document.getElementById('verifyContent');
-            verifyContent.innerHTML = '<h3 style="margin-bottom: 15px; color: #8b5e3c;">Verifying Tampered Message</h3>';
+            verifyContent.innerHTML = '<h3 style="margin-bottom: 15px; color: var(--accent);">Verifying Tampered Message</h3>';
             
             await showStep(verifyContent, 'Message:', `"<span class="highlight">${tamperedMessage}</span>"`, 0);
             await showStep(verifyContent, 'Signature:', `${currentSignature}`, 200);
@@ -472,7 +520,7 @@
                 <div style="font-size: 0.85rem; margin-top: 10px;">
                     Decrypted hash: <span class="mismatch">${decryptedHash}</span><br>
                     Actual hash: <span class="mismatch">${messageHash}</span><br>
-                    <span style="color: #999;">The signature proves the message was altered!</span>
+                    <span style="color: var(--text-dimmed);">The signature proves the message was altered!</span>
                 </div>
             `;
             verifyContent.appendChild(result);
@@ -497,6 +545,30 @@ window.addEventListener('load', function() {
   // Also on any resize/mutation
   new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
 });
+</script>
+
+<script>
+(function(){
+  // Sync theme from parent page
+  function applyTheme(theme) {
+    if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  // Check parent's theme
+  try {
+    var pt = window.parent.document.documentElement.getAttribute('data-theme');
+    applyTheme(pt);
+  } catch(e) {}
+  // Listen for theme changes from parent
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'theme-change') applyTheme(e.data.theme);
+  });
+  // Also check localStorage directly
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light') applyTheme('light');
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>

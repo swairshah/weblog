@@ -5,6 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RSA Encryption/Decryption Demo</title>
   <style>
+
+    :root {
+      --bg: rgb(15, 17, 21);
+      --bg-secondary: rgb(26, 29, 35);
+      --bg-card: rgb(32, 35, 42);
+      --border: rgba(107, 114, 128, 0.2);
+      --text: rgb(201, 204, 209);
+      --text-bright: rgb(229, 231, 235);
+      --text-muted: rgb(107, 114, 128);
+      --text-dimmed: rgb(75, 85, 99);
+      --accent: rgb(245, 158, 11);
+      --green: rgb(16, 185, 129);
+      --green-bg: rgba(16, 185, 129, 0.08);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: rgb(239, 68, 68);
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --blue: rgb(96, 165, 250);
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --gold: rgb(234, 179, 8);
+      --gold-bg: rgba(234, 179, 8, 0.12);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-card: #f3f4f6;
+      --border: var(--border);
+      --text: #374151;
+      --text-bright: #111827;
+      --text-muted: #6b7280;
+      --text-dimmed: #9ca3af;
+      --accent: #d97706;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --green-border: rgba(5, 150, 105, 0.3);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --blue: #2563eb;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --gold: #b45309;
+      --gold-bg: rgba(180, 83, 9, 0.12);
+    }
+
+
     html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
 
@@ -15,9 +63,9 @@
     }
 
     body {
-      font-family: 'IBM Plex Sans', sans-serif;
-      background: #FAF9F7;
-      color: #16171a;
+      font-family: var(--font-mono);
+      background: var(--bg);
+      color: var(--text-bright);
       padding: 16px 20px;
       min-height: 100vh;
     }
@@ -32,31 +80,31 @@
       font-size: 1.3rem;
       font-weight: 600;
       margin-bottom: 10px;
-      color: #16171a;
+      color: var(--text-bright);
     }
 
     .subtitle {
       text-align: center;
-      color: #8b5e3c;
+      color: var(--accent);
       margin-bottom: 30px;
       font-size: 0.95rem;
     }
 
     .keys-display {
-      background: white;
-      border: 1px solid #eae7e3;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 8px;
       padding: 20px;
       margin-bottom: 30px;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.9rem;
     }
 
     .keys-display h3 {
-      font-family: 'IBM Plex Sans', sans-serif;
+      font-family: var(--font-mono);
       font-size: 1rem;
       margin-bottom: 12px;
-      color: #427b8a;
+      color: var(--accent);
     }
 
     .key-row {
@@ -67,11 +115,11 @@
     }
 
     .key-item {
-      color: #666;
+      color: var(--text-muted);
     }
 
     .key-item strong {
-      color: #16171a;
+      color: var(--text-bright);
     }
 
     .input-section {
@@ -83,13 +131,13 @@
       display: block;
       margin-bottom: 10px;
       font-weight: 500;
-      color: #427b8a;
+      color: var(--accent);
     }
 
     .input-section input {
-      border: 1px solid #eae7e3;
+      border: 1px solid var(--border);
       padding: 8px 12px;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 1.1rem;
       border-radius: 4px;
       width: 250px;
@@ -98,7 +146,7 @@
 
     .input-section input:focus {
       outline: none;
-      border-color: #427b8a;
+      border-color: var(--accent);
     }
 
     .buttons {
@@ -109,19 +157,19 @@
     }
 
     button {
-      border: 1px solid #427b8a;
+      border: 1px solid var(--accent);
       background: transparent;
-      color: #427b8a;
+      color: var(--accent);
       padding: 8px 20px;
       border-radius: 4px;
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.9rem;
       cursor: pointer;
       transition: all 0.3s ease;
     }
 
     button:hover {
-      background: #427b8a;
+      background: var(--accent);
       color: white;
     }
 
@@ -132,7 +180,7 @@
 
     button:disabled:hover {
       background: transparent;
-      color: #427b8a;
+      color: var(--accent);
     }
 
     .split-panel {
@@ -150,13 +198,13 @@
     }
 
     .panel-left {
-      background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f4 100%);
-      border: 2px solid #a5d6a7;
+      background: var(--green-bg);
+      border: 2px solid var(--green-border);
     }
 
     .panel-right {
-      background: linear-gradient(135deg, #ffebee 0%, #fef5f5 100%);
-      border: 2px solid #ef9a9a;
+      background: var(--red-bg);
+      border: 2px solid var(--red-border);
     }
 
     .panel h2 {
@@ -166,15 +214,15 @@
     }
 
     .panel-left h2 {
-      color: #2e7d32;
+      color: var(--green);
     }
 
     .panel-right h2 {
-      color: #c62828;
+      color: var(--red);
     }
 
     .key-info {
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.85rem;
       margin-bottom: 20px;
       padding: 10px;
@@ -203,22 +251,22 @@
 
     .step-label {
       font-size: 0.85rem;
-      color: #666;
+      color: var(--text-muted);
       margin-bottom: 8px;
     }
 
     .step-formula {
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.95rem;
-      color: #16171a;
+      color: var(--text-bright);
       margin-bottom: 6px;
     }
 
     .step-result {
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 1.1rem;
       font-weight: 500;
-      color: #427b8a;
+      color: var(--accent);
     }
 
     .result-display {
@@ -232,14 +280,14 @@
     .result-display h3 {
       font-size: 1rem;
       margin-bottom: 10px;
-      color: #427b8a;
+      color: var(--accent);
     }
 
     .result-content {
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 1.2rem;
       word-break: break-all;
-      color: #16171a;
+      color: var(--text-bright);
     }
 
     .arrow {
@@ -248,7 +296,7 @@
       left: 50%;
       transform: translate(-50%, -50%);
       font-size: 2rem;
-      color: #427b8a;
+      color: var(--accent);
       opacity: 0;
       transition: opacity 0.5s ease;
       pointer-events: none;
@@ -268,21 +316,21 @@
       display: inline-block;
       margin: 5px;
       padding: 8px 12px;
-      background: white;
+      background: var(--bg);
       border-radius: 4px;
-      border: 1px solid #eae7e3;
+      border: 1px solid var(--border);
     }
 
     .char-display {
       font-size: 1.2rem;
       font-weight: 500;
-      color: #8b5e3c;
+      color: var(--accent);
     }
 
     .ascii-display {
-      font-family: 'IBM Plex Mono', monospace;
+      font-family: var(--font-mono);
       font-size: 0.9rem;
-      color: #666;
+      color: var(--text-muted);
       margin-top: 4px;
     }
   </style>
@@ -477,7 +525,7 @@
       resultDiv.className = 'result-display';
       resultDiv.innerHTML = `
         <h3>✅ Decrypted Message:</h3>
-        <div class="result-content" style="font-size: 1.5rem; font-weight: 500; color: #2e7d32;">${decryptedMessage}</div>
+        <div class="result-content" style="font-size: 1.5rem; font-weight: 500; color: var(--green);">${decryptedMessage}</div>
       `;
       decryptionSteps.appendChild(resultDiv);
     });
@@ -514,6 +562,30 @@ window.addEventListener('load', function() {
   // Also on any resize/mutation
   new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
 });
+</script>
+
+<script>
+(function(){
+  // Sync theme from parent page
+  function applyTheme(theme) {
+    if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  // Check parent's theme
+  try {
+    var pt = window.parent.document.documentElement.getAttribute('data-theme');
+    applyTheme(pt);
+  } catch(e) {}
+  // Listen for theme changes from parent
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'theme-change') applyTheme(e.data.theme);
+  });
+  // Also check localStorage directly
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light') applyTheme('light');
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>

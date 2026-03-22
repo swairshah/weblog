@@ -3,15 +3,22 @@ function toggleTheme() {
   var body = document.body;
   var html = document.documentElement;
   var btn = document.querySelector('.theme-toggle');
+  var newTheme;
   if (html.getAttribute('data-theme') === 'light') {
     html.removeAttribute('data-theme');
     btn.textContent = '\u2600'; // ☀
     localStorage.setItem('theme', 'dark');
+    newTheme = 'dark';
   } else {
     html.setAttribute('data-theme', 'light');
     btn.textContent = '\u263E'; // ☾
     localStorage.setItem('theme', 'light');
+    newTheme = 'light';
   }
+  // Broadcast to demo iframes
+  document.querySelectorAll('.demo-frame').forEach(function(f) {
+    try { f.contentWindow.postMessage({type:'theme-change', theme: newTheme}, '*'); } catch(e) {}
+  });
 }
 
 // Apply saved theme on load

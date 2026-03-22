@@ -5,6 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Trapdoor Function Demo - Multiplication vs Factoring</title>
     <style>
+
+    :root {
+      --bg: rgb(15, 17, 21);
+      --bg-secondary: rgb(26, 29, 35);
+      --bg-card: rgb(32, 35, 42);
+      --border: rgba(107, 114, 128, 0.2);
+      --text: rgb(201, 204, 209);
+      --text-bright: rgb(229, 231, 235);
+      --text-muted: rgb(107, 114, 128);
+      --text-dimmed: rgb(75, 85, 99);
+      --accent: rgb(245, 158, 11);
+      --green: rgb(16, 185, 129);
+      --green-bg: rgba(16, 185, 129, 0.08);
+      --green-border: rgba(16, 185, 129, 0.3);
+      --red: rgb(239, 68, 68);
+      --red-bg: rgba(239, 68, 68, 0.08);
+      --red-border: rgba(239, 68, 68, 0.3);
+      --blue: rgb(96, 165, 250);
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --gold: rgb(234, 179, 8);
+      --gold-bg: rgba(234, 179, 8, 0.12);
+      --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
+    }
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --bg-secondary: #f9fafb;
+      --bg-card: #f3f4f6;
+      --border: var(--border);
+      --text: #374151;
+      --text-bright: #111827;
+      --text-muted: #6b7280;
+      --text-dimmed: #9ca3af;
+      --accent: #d97706;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.08);
+      --green-border: rgba(5, 150, 105, 0.3);
+      --red: #dc2626;
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --red-border: rgba(220, 38, 38, 0.3);
+      --blue: #2563eb;
+      --amber-bg: rgba(217, 119, 6, 0.08);
+      --amber-border: rgba(217, 119, 6, 0.3);
+      --gold: #b45309;
+      --gold-bg: rgba(180, 83, 9, 0.12);
+    }
+
+
         html { font-size: 11px; } body { margin: 0; padding: 6px 10px; overflow: hidden; box-sizing: border-box; } h1 { display: none !important; } .subtitle { display: none !important; }
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
         
@@ -15,9 +63,9 @@
         }
         
         body {
-            font-family: 'IBM Plex Sans', sans-serif;
-            background: #FAF9F7;
-            color: #16171a;
+            font-family: var(--font-mono);
+            background: var(--bg);
+            color: var(--text-bright);
             padding: 16px 20px;
             line-height: 1.6;
         }
@@ -31,18 +79,18 @@
             font-size: 1.3rem;
             font-weight: 600;
             margin-bottom: 10px;
-            color: #16171a;
+            color: var(--text-bright);
         }
         
         .subtitle {
             font-size: 1.1em;
-            color: #666;
+            color: var(--text-muted);
             margin-bottom: 40px;
             font-weight: 300;
         }
         
         .demo-section {
-            border: 2px solid #427b8a;
+            border: 2px solid var(--accent);
             border-radius: 8px;
             padding: 14px;
             margin-bottom: 30px;
@@ -50,11 +98,11 @@
         }
         
         .easy-section {
-            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8f2 100%);
+            background: var(--green-bg);
         }
         
         .hard-section {
-            background: linear-gradient(135deg, #fff3e0 0%, #fef5ed 100%);
+            background: var(--amber-bg);
         }
         
         .section-header {
@@ -67,11 +115,11 @@
         }
         
         .easy-section .section-header {
-            color: #2e7d32;
+            color: var(--green);
         }
         
         .hard-section .section-header {
-            color: #d84315;
+            color: var(--accent);
         }
         
         .arrow {
@@ -88,33 +136,33 @@
         }
         
         input[type="number"] {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.1em;
             padding: 10px 15px;
-            border: 1px solid #427b8a;
+            border: 1px solid var(--accent);
             border-radius: 4px;
-            background: white;
+            background: var(--bg);
             width: 120px;
         }
         
         input[type="number"]:focus {
             outline: none;
-            border-color: #2e7d32;
+            border-color: var(--green);
             box-shadow: 0 0 0 2px rgba(66, 123, 138, 0.1);
         }
         
         .operator {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.3em;
             font-weight: 500;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         button {
-            font-family: 'IBM Plex Mono', monospace;
-            border: 1px solid #427b8a;
+            font-family: var(--font-mono);
+            border: 1px solid var(--accent);
             background: transparent;
-            color: #427b8a;
+            color: var(--accent);
             padding: 8px 20px;
             border-radius: 4px;
             cursor: pointer;
@@ -123,7 +171,7 @@
         }
         
         button:hover {
-            background: #427b8a;
+            background: var(--accent);
             color: white;
         }
         
@@ -141,10 +189,10 @@
         }
         
         .result-value {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.8em;
             font-weight: 500;
-            color: #16171a;
+            color: var(--text-bright);
             margin: 10px 0;
         }
         
@@ -159,22 +207,22 @@
         
         .progress-bar {
             height: 100%;
-            background: #427b8a;
+            background: var(--accent);
             width: 0%;
             transition: width 0.1s linear;
         }
         
         .trial-counter {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.2em;
-            color: #8b5e3c;
+            color: var(--accent);
             margin: 10px 0;
         }
         
         .testing-number {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.5em;
-            color: #d84315;
+            color: var(--accent);
             font-weight: 500;
             margin: 10px 0;
         }
@@ -184,9 +232,9 @@
             justify-content: space-around;
             margin-top: 30px;
             padding: 25px;
-            background: white;
+            background: var(--bg);
             border-radius: 8px;
-            border: 2px solid #427b8a;
+            border: 2px solid var(--accent);
         }
         
         .stat-item {
@@ -195,30 +243,30 @@
         
         .stat-label {
             font-size: 0.9em;
-            color: #666;
+            color: var(--text-muted);
             margin-bottom: 5px;
         }
         
         .stat-value {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 2em;
             font-weight: 500;
-            color: #427b8a;
+            color: var(--accent);
         }
         
         .comparison {
             margin-top: 10px;
             padding: 15px;
-            background: #fff3e0;
-            border-left: 4px solid #d84315;
+            background: var(--amber-bg);
+            border-left: 4px solid var(--accent);
             border-radius: 4px;
         }
         
         .comparison-value {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--font-mono);
             font-size: 1.3em;
             font-weight: 600;
-            color: #d84315;
+            color: var(--accent);
         }
         
         .controls {
@@ -233,13 +281,13 @@
         }
         
         .success {
-            color: #2e7d32;
+            color: var(--green);
             font-weight: 500;
         }
         
         .label {
             font-size: 0.85em;
-            color: #666;
+            color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.5px;
             margin-bottom: 5px;
@@ -569,6 +617,30 @@ window.addEventListener('load', function() {
   // Also on any resize/mutation
   new MutationObserver(notifyHeight).observe(document.body, {childList:true, subtree:true, attributes:true});
 });
+</script>
+
+<script>
+(function(){
+  // Sync theme from parent page
+  function applyTheme(theme) {
+    if (theme === 'light') document.documentElement.setAttribute('data-theme','light');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+  // Check parent's theme
+  try {
+    var pt = window.parent.document.documentElement.getAttribute('data-theme');
+    applyTheme(pt);
+  } catch(e) {}
+  // Listen for theme changes from parent
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'theme-change') applyTheme(e.data.theme);
+  });
+  // Also check localStorage directly
+  try {
+    var saved = localStorage.getItem('theme');
+    if (saved === 'light') applyTheme('light');
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>
